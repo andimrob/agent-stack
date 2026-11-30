@@ -6,6 +6,7 @@ My personal agent skills, harness customizations, and experiments, for developme
 
 - [`skills/development/create-pr`](skills/development/create-pr/SKILL.md): prepare, create, or update a pull request in my writing style, with consistent formatting and accurate validation notes.
 - [`skills/development/council-review`](skills/development/council-review/SKILL.md): review a pull request with a council of eight expert reviewers who deliberate and vote; only findings every member agrees on are reported for posting, ranked by severity.
+- [`skills/development/open-in-editor`](skills/development/open-in-editor/SKILL.md): open VS Code on the worktree and branch the agent works in, optionally with one file as the active tab.
 - [`skills/life`](skills/life/README.md): space for everyday-life skills as they are added.
 
 Each skill lives in `skills/<category>/<skill-name>/` and has its own `SKILL.md`. Category directories are organizational; they are not skills themselves.
@@ -31,4 +32,4 @@ This is a public repository. Examples are synthetic; private work artifacts, per
 
 ## Contributing
 
-See [AGENTS.md](AGENTS.md) for conventions and [the create-pr scenarios](tests/create-pr.md) for behavioral checks. Run `bash tests/distribution.sh` to verify multi-agent installation and `shellcheck tests/distribution.sh` to lint the test. There is no application build step.
+See [AGENTS.md](AGENTS.md) for conventions and [the create-pr scenarios](tests/create-pr.md) for behavioral checks. Run `bash tests/open-in-editor.sh` for the open-in-editor helper. Run `bash tests/distribution.sh` to verify multi-agent installation and `shellcheck tests/distribution.sh` to lint the test. There is no application build step.
