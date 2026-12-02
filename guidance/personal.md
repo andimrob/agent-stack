@@ -19,6 +19,11 @@ Always use conventional commit style for commit messages (e.g., `fix(cache): ski
 - Only when that exact name belongs to different work, add a meaningful qualifier or a small collision suffix.
 - Keep existing branch names. Do not rename them just to enforce this convention.
 
+## Sessions
+
+- When you start, propose, or rename a separate session, thread, or task whose job is to review one or more pull requests, begin its title with `[REVIEW] ` (for example, `[REVIEW] PR 123 cache expiry`).
+- Do not use the prefix for work that addresses review feedback on my own PR. That work changes code; it does not review it.
+
 ## Development Methodology
 
 Always write code using Test-Driven Development (TDD): write failing tests first, then implement the code to make them pass.
