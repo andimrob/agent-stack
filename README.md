@@ -17,10 +17,10 @@ With Node.js 22.20.0+ and Git installed:
 
 ```bash
 npx --yes skills@1.7.6 add andimrob/agent-stack --global \
-  --skill '*' --agent claude-code codex --full-depth
+  --skill '*' --agent claude-code codex opencode --full-depth
 ```
 
-Add `cursor gemini-cli` after `codex` to target those agents too. This installs the same skills into each selected harness; no separate skill versions are needed. Inspect destinations and any same-name replacements before installing. The CLI can run non-interactively when it detects a coding agent.
+Add `cursor gemini-cli` after `opencode` to target those agents too. This installs the same skills into each selected harness; no separate skill versions are needed. Inspect destinations and any same-name replacements before installing. The CLI can run non-interactively when it detects a coding agent.
 
 Merge skill changes to `main` to publish them, then rerun the command on each machine to refresh existing skills and discover new ones. Updates are explicit, not pushed automatically into running harnesses.
 
