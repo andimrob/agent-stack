@@ -31,6 +31,14 @@ Always use conventional commit style for commit messages (e.g., `fix(cache): ski
 - Add the marker to drafts that you prepare for me to send, too. I remove it when I rewrite the text myself.
 - This marker does not authorize sending. Get my approval before you send any message.
 
+## Code References
+
+- When you discuss code, link each file, line, or range that you mention to GitHub, so I can inspect it myself.
+- Use permalinks that hold a full commit SHA (for example, `https://github.com/<org>/<repo>/blob/<sha>/<path>#L10-L26`), not branch links such as `blob/main/`. Line numbers in a branch link drift when the file changes.
+- Use the SHA of the commit you read. If you read uncommitted local changes, say so, and link the nearest pushed commit.
+- Add a line or a range anchor whenever you refer to specific lines.
+- If the code is not on GitHub, give the repository-relative path and line instead.
+
 ## Development Methodology
 
 Always write code using Test-Driven Development (TDD): write failing tests first, then implement the code to make them pass.
