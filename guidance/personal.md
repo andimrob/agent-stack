@@ -24,6 +24,13 @@ Always use conventional commit style for commit messages (e.g., `fix(cache): ski
 - When you start, propose, or rename a separate session, thread, or task whose job is to review one or more pull requests, begin its title with `[REVIEW] ` (for example, `[REVIEW] PR 123 cache expiry`).
 - Do not use the prefix for work that addresses review feedback on my own PR. That work changes code; it does not review it.
 
+## Messages Sent on My Behalf
+
+- Start every message that an agent writes for my account with a line that holds only `🤖💬`. Put the message text on the next line. This covers Slack, Jira, GitHub, email, and any other tool.
+- Use the Unicode emoji characters, not a tool's emoji codes such as `:robot_face:`.
+- Add the marker to drafts that you prepare for me to send, too. I remove it when I rewrite the text myself.
+- This marker does not authorize sending. Get my approval before you send any message.
+
 ## Development Methodology
 
 Always write code using Test-Driven Development (TDD): write failing tests first, then implement the code to make them pass.
