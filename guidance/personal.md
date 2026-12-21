@@ -6,11 +6,15 @@
 - Include full links to related tickets or issues when available; these are normally expected for tracked work.
 - Do not invent a ticket or tracker host, or require a new ticket for every PR. If only a key is known and its URL cannot be resolved, state that limitation.
 - Use `/task <full Jira ticket URL>` only when the repository's instructions require it. There is no global `/task` requirement.
-- Always use Conventional Commits for PR titles (for example, `fix(cache): skip expired entries`).
 
-## Commits
+## Commits and Pull Requests
 
-Always use conventional commit style for commit messages (e.g., `fix(cache): skip expired entries`, `feat(queue): retry failed jobs`).
+- Make each commit one complete, digestible step toward the branch's goal. A reviewer must be able to read it in one sitting and state what it does in one sentence.
+- Keep each commit buildable and its tests passing. Do not mix a refactor, a behavior change, and formatting in one commit.
+- Keep each PR to one reviewable change. When the work has several parts, split it into a stack of small PRs, each based on the one before it.
+- Before you commit or open a PR, check its size. If a reviewer cannot take in the diff quickly, split it.
+- Generated files, lockfiles, and mechanical renames can make a commit or PR large, because they are not complex to review. Keep them in their own commit.
+- Use Conventional Commits for commit messages and PR titles (for example, `fix(cache): skip expired entries`).
 
 ## Branches
 
