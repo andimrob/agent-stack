@@ -5,7 +5,7 @@ My personal agent skills, harness customizations, and experiments, for developme
 ## Skills
 
 - [`skills/development/create-pr`](skills/development/create-pr/SKILL.md): prepare, create, or update a pull request in my writing style, with consistent formatting and accurate validation notes.
-- [`skills/development/council-review`](skills/development/council-review/SKILL.md): review a pull request with a council of eight expert reviewers who deliberate and vote; only findings every member agrees on are reported for posting, ranked by severity.
+- [`skills/development/council-review`](skills/development/council-review/SKILL.md): review a pull request with a council of eight expert reviewers who deliberate and vote; only findings every member agrees on are accepted, ranked by severity, with pre-existing problems kept apart from those the PR caused.
 - [`skills/development/open-in-editor`](skills/development/open-in-editor/SKILL.md): open VS Code on the worktree and branch the agent works in, optionally with one file as the active tab.
 - [`skills/life`](skills/life/README.md): space for everyday-life skills as they are added.
 

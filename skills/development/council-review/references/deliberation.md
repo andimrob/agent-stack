@@ -28,7 +28,8 @@ The round 1 brief has these parts, in this order:
 1. "You are the <member> member of an eight-member code review council for PR
    <url> at commit <headRefOid>."
 2. The member's own section of `council.md`, pasted in full, plus the three shared
-   questions (real, in scope, worth a comment) from the top of that file.
+   questions (real, in scope, worth a comment) and the Origin section from the top of
+   that file.
 3. The context pack from Step 2 of the skill, pasted in full or as paths the member
    can read.
 4. The round's task and return format, from the round sections below.
@@ -51,19 +52,27 @@ Return format, one block per proposal:
 - title: <one line>
   file: <path>
   lines: <RIGHT-side start>-<end>
-  severity: must-fix | recommendation
+  origin: introduced | worsened | pre-existing
+  origin_proof: <what the merge base has at this place, with path:line>
+  severity: must-fix | recommendation, or serious | minor when pre-existing
   claim: <what is wrong, in one or two sentences>
   evidence: <the code, caller, or input that proves it>
   fix: <the change to make; a code snippet when it is five lines or fewer>
 ```
 
-Severity:
+Severity of an introduced or worsened finding:
 
 - **must-fix**: the PR breaks the build, produces a wrong result, loses or corrupts
   data, opens a security hole, breaks a caller or a downstream consumer, or ships a
   failure nobody can see.
 - **recommendation**: a real problem a senior reviewer would raise, which the PR can
   merge without.
+
+Severity of a pre-existing finding:
+
+- **serious**: a security hole, lost or corrupt data, or wrong money. It may need its
+  own ticket.
+- **minor**: everything else.
 
 ## Ballot
 
@@ -75,6 +84,8 @@ finding keeps:
 - The strongest evidence and the most concrete fix from the merged proposals.
 - `severity`: the highest severity any raiser proposed. The vote decides the final
   severity.
+- `origin` and `origin_proof`: when raisers differ, list each origin with its proof.
+  The vote decides the final origin.
 
 Two proposals about the same lines that make different claims stay two findings.
 
@@ -88,25 +99,28 @@ Return format, one block per finding:
 ```
 - finding: F<n>
   vote: agree | object | amend
-  severity: must-fix | recommendation
+  origin: introduced | worsened | pre-existing
+  severity: must-fix | recommendation, or serious | minor when pre-existing
   reason: <one or two sentences; required for object and amend>
   amendment: <the corrected claim, lines, or fix; amend only>
 ```
 
 - `agree`: the finding passes all three questions as written. `severity` is the
-  highest severity the member accepts for it.
+  highest severity the member accepts for it. `origin` is the member's own reading of
+  the merge base, given even when it differs from the ballot; a different origin needs
+  a reason.
 - `object`: the finding fails a question. The reason names the question and the
-  proof: a false positive with the code that disproves it, pre-existing code the PR
-  did not touch, a point already in the PR comments, or a cost too small to comment
-  on.
+  proof: a false positive with the code that disproves it, a minor pre-existing
+  problem outside the lines the PR touched, a point already in the PR comments, or, for
+  an introduced or worsened finding, a cost too small to comment on.
 - `amend`: the finding is real, but its claim, lines, or fix is wrong. The
   amendment gives the corrected version.
 
 ### Tally round 2
 
-- Every member votes `agree` → **accepted**.
-- Any `object` or `amend` → **unsettled**. Fold every `amend` into a revised
-  finding. When two amendments contradict, carry both as variants (`F3a`, `F3b`)
+- Every member votes `agree` with the same `origin` → **accepted**.
+- Any `object` or `amend`, or a split on `origin` → **unsettled**. Fold every `amend`
+  into a revised finding. When two amendments contradict, carry both as variants (`F3a`, `F3b`)
   into round 3.
 
 ## Round 3: final vote
@@ -128,6 +142,14 @@ every vote that differs from the member's round 2 vote.
 - When more than one variant of a finding is accepted, keep the variant with the
   lower severity and record the other as not agreed.
 
+## Origin of an accepted finding
+
+A split on origin does not stop acceptance in round 3. The finding takes the origin
+that blames the PR least of those any member voted for, in the order `introduced`,
+`worsened`, `pre-existing`, and the report shows the split. When the final origin
+changes the severity scale, read `must-fix` as `serious` and `recommendation` as
+`minor`, or the reverse.
+
 ## Severity of an accepted finding
 
 An accepted finding takes the lowest severity any member voted for. If one member
@@ -136,6 +158,7 @@ is accepted as a recommendation. This keeps the severity unanimous too.
 
 ## Record for the report
 
-For each finding, keep the final text, the accepted severity or "not agreed",
-`raised_by`, the members whose amendments were folded in (`amended_by`), and each
-member's last vote and reason. The report reads from this record.
+For each finding, keep the final text, the accepted severity or "not agreed", the
+origin with its proof and any split, `raised_by`, the members whose amendments were
+folded in (`amended_by`), and each member's last vote and reason. The report reads from
+this record.

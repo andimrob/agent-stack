@@ -37,7 +37,13 @@ member's remit.
 
 4. Stop on a closed, merged, or draft PR. Say which, and offer to review it anyway.
 
-Done when you hold the PR number, `<owner>/<repo>`, and `headRefOid`.
+5. Get the merge base, which decides each finding's origin:
+
+   ```bash
+   gh api "repos/<owner>/<repo>/compare/<baseRefName>...<headRefOid>" --jq .merge_base_commit.sha
+   ```
+
+Done when you hold the PR number, `<owner>/<repo>`, `headRefOid`, and the merge base.
 
 ## Step 2: Build the context pack
 
@@ -46,6 +52,10 @@ picture than another.
 
 - The diff: `gh pr diff <N> --repo <owner>/<repo>`.
 - The title and description: author intent decides "wrong or on purpose?".
+- The PR's **purpose**, in one sentence you write from the title and description, such
+  as "add type annotations with no behaviour change".
+- The merge base, and how to read a file there: `?ref=<merge base>` in the command
+  below, or `git show "<merge base>:<path>"` in a local checkout.
 - The existing comments: `gh pr view <N> --repo <owner>/<repo> --comments`. The
   council does not repeat a point already raised.
 - Every `AGENTS.md` and `CLAUDE.md` at the repository root and in each directory
@@ -78,13 +88,16 @@ order:
 A finding is accepted when every member votes `agree`. A finding that has any
 `object` after the last round is **not agreed**.
 
-Done when every finding on the ballot is accepted or not agreed, and you hold each
-member's vote and reason for each finding.
+Done when every finding on the ballot is accepted or not agreed, and you hold its
+origin and each member's vote and reason.
 
 ## Step 4: Report in chat
 
 Read [report-format.md](references/report-format.md) and write the report in that format. Report
 findings with RIGHT-side (new file) line numbers from the diff.
+
+Keep the findings this PR introduced or worsened apart from the pre-existing ones. The
+user uses that split to decide what they are comfortable leaving unfixed.
 
 Keep the report to the council's verdict. An empty accepted list is a valid result.
 
@@ -93,9 +106,13 @@ Keep the report to the council's verdict. An empty accepted list is a valid resu
 Ask the user what to post:
 
 1. **Nothing**: the review stays in chat.
-2. **Inline review** (recommended): one PR review with an inline comment for each
-   accepted finding, plus a summary body.
-3. **Summary comment**: one PR comment with the overview and the summary table.
+2. **Inline review**: one PR review with an inline comment for each accepted finding
+   this PR introduced or worsened, plus a summary body.
+3. **Summary comment**: one PR comment with the overview and the summary table, for the
+   same findings.
+
+Recommend the inline review when this PR introduced or worsened something, and nothing
+when every accepted finding is pre-existing.
 
 Post only after the user confirms the exact content. When the user picks an
 option, read [posting.md](references/posting.md) and follow it.

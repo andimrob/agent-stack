@@ -5,8 +5,10 @@ will post, and the file and line of each inline comment, before you run a comman
 that posts. A request in the user's first message, such as "review and comment",
 does not replace this confirmation.
 
-Post accepted findings only. Not agreed findings stay in chat: they never appear in
-an inline comment, a review body, or a summary comment.
+Post the accepted findings this PR introduced or worsened. Pre-existing findings stay in
+chat. Not agreed findings stay in chat. Leave both out of inline comments, review bodies,
+summary tables, and counts. Post a pre-existing finding only when the user names it, and open its body
+with "Pre-existing, not caused by this PR. No change needed here."
 
 ## Before posting
 
