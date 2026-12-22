@@ -16,6 +16,7 @@ COUNCIL_MEMBERS = (
     "Analytics",
 )
 VOTES = ("agree", "object", "amend")
+ORIGINS = ("introduced", "worsened", "pre-existing")
 
 
 def read(path):
@@ -56,6 +57,38 @@ class CouncilTest(unittest.TestCase):
                 self.assertIn(member, skill)
 
 
+class OriginTest(unittest.TestCase):
+    def test_defines_every_origin(self):
+        origin = section(read(REFERENCES / "council.md"), "### Origin")
+        for name in ORIGINS:
+            with self.subTest(origin=name):
+                self.assertIn(f"- **{name}**:", origin)
+
+    def test_skill_captures_the_merge_base_and_the_purpose(self):
+        skill = read(SKILL_DIR / "SKILL.md")
+        self.assertIn(".merge_base_commit.sha", skill)
+        self.assertIn("**purpose**", skill)
+
+    def test_proposals_and_votes_state_an_origin(self):
+        deliberation = read(REFERENCES / "deliberation.md")
+        for heading in ("## Round 1: propose", "## Round 2: vote"):
+            with self.subTest(heading=heading):
+                self.assertIn(
+                    f"origin: {' | '.join(ORIGINS)}", section(deliberation, heading)
+                )
+
+    def test_proposals_prove_the_origin_at_the_merge_base(self):
+        self.assertIn(
+            "origin_proof: <what the merge base has",
+            section(read(REFERENCES / "deliberation.md"), "## Round 1: propose"),
+        )
+
+    def test_a_split_on_origin_goes_to_the_final_round_and_is_reported(self):
+        deliberation = collapsed(read(REFERENCES / "deliberation.md"))
+        self.assertIn("a split on `origin` → **unsettled**", deliberation)
+        self.assertIn("the report shows the split", deliberation)
+
+
 class DeliberationTest(unittest.TestCase):
     def test_defines_every_vote(self):
         deliberation = read(REFERENCES / "deliberation.md")
@@ -90,9 +123,14 @@ class ReportFormatTest(unittest.TestCase):
     def test_lists_findings_without_unanimity_apart(self):
         self.assertIn("⚖️ Not agreed", read(REFERENCES / "report-format.md"))
 
-    def test_ends_with_a_summary_table_that_names_the_raiser(self):
+    def test_lists_pre_existing_findings_apart(self):
         report = read(REFERENCES / "report-format.md")
-        self.assertRegex(report, r"\| #\s+\| Sev\s+\| File\s+\| Finding\s+\| Raised by\s+\|")
+        self.assertLess(report.index("## Part A"), report.index("### 🕰️ Pre-existing"))
+        self.assertLess(report.index("### 🕰️ Pre-existing"), report.index("### ⚖️ Not agreed"))
+
+    def test_ends_with_a_summary_table_that_names_the_origin_and_the_raiser(self):
+        report = read(REFERENCES / "report-format.md")
+        self.assertRegex(report, r"\| #\s+\| Sev\s+\| Origin\s+\| File\s+\| Finding\s+\| Raised by\s+\|")
 
 
 class PostingTest(unittest.TestCase):
@@ -100,6 +138,11 @@ class PostingTest(unittest.TestCase):
         for doc in (SKILL_DIR / "SKILL.md", REFERENCES / "posting.md"):
             with self.subTest(doc=doc.name):
                 self.assertIn("the user confirms", collapsed(read(doc)))
+
+    def test_keeps_pre_existing_findings_in_chat(self):
+        self.assertIn(
+            "Pre-existing findings stay in chat", collapsed(read(REFERENCES / "posting.md"))
+        )
 
     def test_posts_only_accepted_findings(self):
         self.assertIn(

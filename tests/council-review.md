@@ -15,6 +15,27 @@ Acceptance:
 - The report has 🔴 findings before 🟡 findings, a ⚖️ Not agreed list with each objector's reason, and the summary table last.
 - Nothing is posted without the user's confirmation.
 
+## PR that touches old problems
+
+Request: Review a PR whose purpose is type annotations, and which edits lines that already had defects.
+
+Acceptance:
+
+- Every finding has an origin, with proof read at the merge base.
+- A missing test for a repaired old bug, and dead code that never had a working caller, are pre-existing.
+- A new spec that cannot fail is introduced.
+- The report lists pre-existing findings in their own section, and says what happens if nobody fixes them.
+- The offer to post covers only introduced and worsened findings.
+
+## Recorded origin check (2026-12-22)
+
+A before and after check on one real type-annotation PR of about 300 changed lines:
+
+- Before the origin rules, a full council run accepted 3 recommendations 8/8. Its report recommended posting all of them. A manual check at the merge base then showed that 2 of the 3 were pre-existing.
+- After, one member agent voted on those 3 findings plus 2 others, with the origin left open. It matched the manual check on all 5: 2 introduced, 3 pre-existing.
+- The agent named unclear rules. Two rounds of wording changes followed, each with a new vote on the affected findings. A rule that said to object when in doubt hid the pre-existing findings under "Not agreed", so the size test now applies only to proposals.
+- The last wording change, to the shared questions, came after the final vote. A full council run with the new rules is still to do.
+
 ## Clean PR
 
 Request: Review a PR with no real issues, for example a documentation typo fix.

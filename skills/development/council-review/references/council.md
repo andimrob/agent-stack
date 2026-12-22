@@ -5,12 +5,46 @@ remit. Each one votes on every finding, its own and its peers', as a senior
 engineer who asks three questions:
 
 - **Real?** The cited code does what the finding claims. You read it yourself.
-- **In scope?** This PR introduced or changed it. A pre-existing problem the PR did
-  not touch is out of scope.
+- **In scope?** The problem sits in lines this PR added or edited, in code whose last
+  reference this PR removed, or elsewhere because this PR caused it. A *serious*
+  pre-existing problem (see Origin) in code the member read for this review is in scope
+  wherever it sits.
 - **Worth a comment?** A senior reviewer would stop the author for it. A linter,
-  formatter, or type checker would not already catch it.
+  formatter, or type checker would not already catch it. For a pre-existing problem,
+  ask this only when you propose: could it change how the user feels about approving?
+  Once it is on the ballot, it passes this question.
 
-Brief each member with its own section below, plus the shared questions above.
+Brief each member with its own section below, plus the shared questions above and the
+Origin section.
+
+### Origin
+
+Every finding has an origin. It tells the user whether merging this PR makes the code
+worse. Prove it by reading the same code at the merge base, and cite what was there.
+
+- **introduced**: the merge base does not have the problem.
+- **worsened**: the merge base has the problem, and this PR adds to its effect: more
+  callers, more inputs, or a worse result. The finding covers only what the PR added.
+- **pre-existing**: the merge base has the problem, and merging this PR leaves it the
+  same or better.
+
+An edited line is not proof of `introduced`. Judge what is wrong, not who last touched
+it:
+
+- The PR repairs an old bug and adds no test for the repair: the missing coverage is
+  **pre-existing**. A new feature with no test is **introduced**.
+- The PR removes the last reference to code that never worked: the dead code is
+  **pre-existing**. The PR removes the last working caller: **introduced**.
+- A type annotation, rename, or move makes an old defect visible: **pre-existing**.
+- The PR says it solves a problem and solves only part of it: the unsolved part is
+  **pre-existing**, and the wrong claim is **introduced**. Raise the claim; its fix is to
+  complete the work or to correct the description.
+- One finding joins an old problem and a new one: split it when each part is worth a
+  comment alone. Otherwise use the origin of the problem that the fix removes.
+
+Weigh each fix against the PR's purpose, which the context pack states in one
+sentence. A fix for a pre-existing problem takes the author away from that purpose, so
+it is information for the user and never a request to the author.
 
 ## Security
 
