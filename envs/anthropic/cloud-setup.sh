@@ -5,7 +5,7 @@
 
 # The commit of andimrob/agent-stack to use. A change there does nothing until
 # you put its commit here and paste this again.
-COMMIT=0000000000000000000000000000000000000000
+COMMIT=dcb36a14066914f01d0197bc374afa99566079f1
 
 url="https://raw.githubusercontent.com/andimrob/agent-stack/$COMMIT/envs/anthropic/machine"
 mkdir -p /opt/cloud-setup && cd /opt/cloud-setup || exit 1
