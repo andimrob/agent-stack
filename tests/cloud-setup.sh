@@ -15,10 +15,16 @@ trap 'rm -rf "$test_root"' EXIT
 export HOME="$test_root/home" REPOS_DIR="$test_root/repos" MISE_SYSTEM_CONFIG_DIR="$test_root/etc/mise"
 export MISE_DATA_DIR="$HOME/.local/share/mise"
 unset CLAUDE_ENV_FILE
-mkdir -p "$HOME/.claude" "$REPOS_DIR" "$test_root"/{bin,etc/profile.d,var}
-sed -e "s#/usr/local/bin#$test_root/bin#g" -e "s#/etc/#$test_root/etc/#g" \
-  -e "s#/var/#$test_root/var/#g" -e "s#/tmp/cloud-bootstrap.lock#$test_root/lock#g" \
-  "$repo_root/envs/anthropic/cloud-setup.sh" > "$test_root/setup.sh"
+mkdir -p "$HOME/.claude" "$REPOS_DIR" "$test_root"/{bin,etc/profile.d,opt,var,source}
+
+# "Download" this checkout instead of the pinned commit.
+cp -R "$repo_root/envs/anthropic/." "$test_root/source"
+sed -i -e "s#/usr/local/bin#$test_root/bin#g" -e "s#/etc/#$test_root/etc/#g" \
+  -e "s#/var/#$test_root/var/#g" -e "s#/opt/#$test_root/opt/#g" \
+  -e "s#/tmp/cloud-bootstrap.lock#$test_root/lock#g" \
+  -e "s#^url=.*#url=file://$test_root/source/machine#" \
+  "$test_root/source/cloud-setup.sh" "$test_root/source/machine"/*
+setup="$test_root/source/cloud-setup.sh"
 
 add_repo() { # name, owner, mise.toml
   git init -q "$REPOS_DIR/$1"
@@ -40,7 +46,7 @@ add_repo fails andimrob $'[tasks.bootstrap]\nrun = "exit 3"'
 add_repo plain andimrob ""
 add_repo stranger someone-else "$(task bootstrap stranger)"
 
-bash "$test_root/setup.sh" > "$test_root/out" # exits 0 although a repo fails
+bash "$setup" > "$test_root/out" # exits 0 although a repo fails
 expect "2 ready, 2 skipped, 1 failed"
 expect "exit 3, full log"
 expect "plain: no mise config"
@@ -63,18 +69,22 @@ if "$test_root/bin/cloud-bootstrap" > "$test_root/out"; then echo "FAIL: expecte
 expect "1 ready, 0 skipped, 0 failed"
 
 # A second setup adds nothing twice and keeps other settings.
-bash "$test_root/setup.sh" > "$test_root/out"
+bash "$setup" > "$test_root/out"
 [ "$(jq -c '[.theme, (.hooks.SessionStart | length)]' "$HOME/.claude/settings.json")" = '["dark",1]' ]
-[ "$(grep -c '<!-- cloud-setup -->' "$HOME/.claude/CLAUDE.md")" = 1 ]
+[ "$(grep -c 'This cloud machine' "$HOME/.claude/CLAUDE.md")" = 1 ]
 [ "$(grep -c zz-mise "$HOME/.bashrc")" = 1 ]
 shim=$(env PATH=/usr/bin:/bin bash -c ". '$HOME/.bashrc'; echo \"\$PATH\"")
 [[ "$shim" == "$HOME/.local/share/mise/shims:"* ]]
 
 # A mise that doesn't match its hash is refused.
-sed 's/^MISE_SHA256="./MISE_SHA256="x/' "$test_root/setup.sh" > "$test_root/bad.sh"
+sed -i 's/^MISE_SHA256="./MISE_SHA256="x/' "$test_root/source/machine/cloud-bootstrap"
 rm "$test_root/bin/mise"
-bash "$test_root/bad.sh" > "$test_root/out"
+bash "$setup" > "$test_root/out"
 expect "could not install mise"
 [ ! -e "$test_root/bin/mise" ]
 
-echo "PASS: setup, session hook, manual run, owner check and hash check"
+# A file that can't be downloaded stops the setup.
+rm "$test_root/source/machine/claude-note.md"
+if bash "$setup" > "$test_root/out" 2>&1; then echo "FAIL: expected an error"; exit 1; fi
+
+echo "PASS: setup, session hook, manual run, owner check, hash check and failed download"

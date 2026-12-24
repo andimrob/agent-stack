@@ -1,6 +1,15 @@
 # Claude Code cloud environment
 
-[`cloud-setup.sh`](cloud-setup.sh) is the setup script for one Claude Code [cloud environment](https://code.claude.com/docs/en/cloud-environments) that works for any of my repos. It installs [mise](https://mise.jdx.dev), then sets up each repo from that repo's own `mise.toml`. Nothing about a language or a project goes in the script.
+The setup for one Claude Code [cloud environment](https://code.claude.com/docs/en/cloud-environments) that works for any of my repos. It installs [mise](https://mise.jdx.dev), then sets up each repo from that repo's own `mise.toml`. Nothing about a language or a project goes in here.
+
+| File | What it is |
+| --- | --- |
+| [`cloud-setup.sh`](cloud-setup.sh) | The only part to paste. Downloads `machine/` at a pinned commit and runs `install.sh`. |
+| [`machine/install.sh`](machine/install.sh) | Puts the files below in place and adds the session hook. |
+| [`machine/cloud-bootstrap`](machine/cloud-bootstrap) | Installs mise and sets up each repo. |
+| [`machine/mise-config.toml`](machine/mise-config.toml) | mise's settings for the machine, with the 24-hour rule. |
+| [`machine/shell-profile.sh`](machine/shell-profile.sh) | Puts mise's tools on `PATH`. |
+| [`machine/claude-note.md`](machine/claude-note.md) | What Claude is told about the machine. |
 
 ## Set it up
 
@@ -15,7 +24,17 @@
 
 4. Start a session on a repo and send: "Show me the cloud-bootstrap summary. Then run `mise x python@3.13 -- python -V` and `mise x ruby@3.4 -- ruby -v`." You should see your repo marked `ready` and two version numbers.
 
-Editing the script here doesn't change the environment. Paste the new version in, and change `SCRIPT_VERSION` so that the summary shows which one a session runs.
+## Change it
+
+The environment runs the commit pinned in `cloud-setup.sh`, so a push to this repo can't change what runs as root in every session. To move it to a newer version:
+
+1. Merge the change to `machine/`.
+2. Put that commit's full hash in `COMMIT` in `cloud-setup.sh`.
+3. Paste `cloud-setup.sh` into the environment again. New sessions then rebuild the saved disk.
+
+The summary starts with the commit that a session runs.
+
+To update mise, pick a [release](https://github.com/jdx/mise/releases) more than 24 hours old and open its `SHASUMS256.txt`. Copy the version and the hash on the line that ends in `-linux-x64` into `MISE_VERSION` and `MISE_SHA256` in `machine/cloud-bootstrap`.
 
 ## How it works
 
@@ -29,7 +48,7 @@ Claude Code runs a setup script once, saves the disk, and starts sessions from t
 - The hook runs `cloud-bootstrap`, which prints a summary for Claude. Claude can also run it by hand. A note in the machine's `~/.claude/CLAUDE.md` asks Claude to do that if the hook didn't run.
 - Tasks run as root with nobody watching, so only repos whose GitHub owner is in `TRUSTED_OWNERS` are set up on their own.
 - Only packages, tools and tasks are applied. A repo's `[bootstrap]` dotfiles, system files and services are skipped, because repos share the machine.
-- A failing repo doesn't stop the others or the session. The setup script fails only if it can't put the command and the hook in place.
+- A failing repo doesn't stop the others or the session. The setup script fails only if it can't download its files or put them in place. A disk without them would be saved and reused, so an error is better there.
 
 ## Prepare a repo
 
@@ -90,7 +109,3 @@ Nothing should be installed within 24 hours of its release, against supply chain
 | Tools that mise installs | Yes, when mise picks the version. An exact version in `mise.toml` or `mise.lock` gets through. |
 | A repo's packages | Only by the repo's own setting, as above. pnpm 11 also checks the lockfile. uv and Bundler check only new picks, and Bundler needs 4.0.13 or later: older ones ignore `cooldown`. |
 | apt packages | No |
-
-## Update mise
-
-Pick a [release](https://github.com/jdx/mise/releases) more than 24 hours old and open its `SHASUMS256.txt`. Copy the version and the hash on the line that ends in `-linux-x64` into `MISE_VERSION` and `MISE_SHA256`.
