@@ -11,6 +11,10 @@ My personal agent skills, harness customizations, and experiments, for developme
 
 Each skill lives in `skills/<category>/<skill-name>/` and has its own `SKILL.md`. Category directories are organizational; they are not skills themselves.
 
+## Environments
+
+- [`envs/anthropic`](envs/anthropic/README.md): the setup script for my Claude Code cloud environment, which sets up any repo from its own `mise.toml`.
+
 ## Install in multiple coding agents
 
 With Node.js 22.20.0+ and Git installed:
@@ -32,4 +36,4 @@ This is a public repository. Examples are synthetic; private work artifacts, per
 
 ## Contributing
 
-See [AGENTS.md](AGENTS.md) for conventions and [the create-pr scenarios](tests/create-pr.md) for behavioral checks. Run `bash tests/open-in-editor.sh` for the open-in-editor helper. Run `bash tests/distribution.sh` to verify multi-agent installation and `shellcheck tests/distribution.sh` to lint the test. There is no application build step.
+See [AGENTS.md](AGENTS.md) for conventions and [the create-pr scenarios](tests/create-pr.md) for behavioral checks. Run `bash tests/open-in-editor.sh` for the open-in-editor helper and `bash tests/cloud-setup.sh` for the cloud setup script. Run `bash tests/distribution.sh` to verify multi-agent installation and `shellcheck tests/distribution.sh` to lint the test. There is no application build step.
