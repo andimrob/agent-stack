@@ -36,4 +36,4 @@ This is a public repository. Examples are synthetic; private work artifacts, per
 
 ## Contributing
 
-See [AGENTS.md](AGENTS.md) for conventions and [the create-pr scenarios](tests/create-pr.md) for behavioral checks. Run `bash tests/open-in-editor.sh` for the open-in-editor helper and `bash tests/cloud-setup.sh` for the cloud setup script. Run `bash tests/distribution.sh` to verify multi-agent installation and `shellcheck tests/distribution.sh` to lint the test. There is no application build step.
+Run `mise bootstrap` to install ShellCheck, the one tool here that a cloud session lacks. See [AGENTS.md](AGENTS.md) for conventions and [the create-pr scenarios](tests/create-pr.md) for behavioral checks. Run `bash tests/open-in-editor.sh` for the open-in-editor helper and `bash tests/cloud-setup.sh` for the cloud setup script. Run `bash tests/distribution.sh` to verify multi-agent installation and `shellcheck tests/distribution.sh` to lint the test. There is no application build step.
