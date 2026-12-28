@@ -6,7 +6,7 @@ repo_root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 test_root=$(cd "$(mktemp -d)" && pwd -P)
 trap 'rm -rf "$test_root"' EXIT
 export DISABLE_TELEMETRY=1
-unset CLAUDE_CONFIG_DIR CODEX_HOME XDG_STATE_HOME
+unset CLAUDE_CONFIG_DIR CODEX_HOME XDG_CONFIG_HOME XDG_STATE_HOME
 
 npm install --prefix "$test_root/tooling" --ignore-scripts --no-package-lock \
   --no-audit --no-fund skills@1.7.6 >/dev/null
