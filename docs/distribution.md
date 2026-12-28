@@ -72,6 +72,29 @@ Keep the `--agent` names. Without them, the CLI also deletes a skill of that nam
 
 To try an unpublished checkout, run `add /absolute/path/to/agent-stack` instead of `add andimrob/agent-stack`. For a fixed release, use a GitHub tree URL at a tag or commit, for example `https://github.com/andimrob/agent-stack/tree/<tag-or-commit>`. A fixed revision stays fixed until you select a newer source. No release tag is required for the `main` workflow.
 
+## Borrowed skills
+
+[`install/borrowed-skills.txt`](../install/borrowed-skills.txt) lists skills by other people, one per line, each pinned to a full commit SHA. The list holds no copies of their files. [`install/sync-skills.sh`](../install/sync-skills.sh) installs those and this repo's own skills from your checkout, for Claude Code, Codex, and OpenCode. On a new machine, clone this repo and run it. On the others, pull and run it again.
+
+Before it changes anything, the script stops if a name is used twice, if a harness already has its own skill of that name, or if a line has no full commit SHA. The skills CLI on its own replaces a same-named folder without asking. The script also removes skills that it installed earlier and that have since left the list or this repo. It keeps that record in `~/.local/state/agent-stack/installed-skills`.
+
+- **Update one:** read what changed upstream, then edit its SHA.
+- **Make one your own:** copy it into `skills/`, keep its copyright and licence text next to it, and delete its line.
+- **Skills for one harness:** put them in that harness's own folder, such as `~/.claude/skills/`, under a name nothing else uses. OpenCode, and Cursor according to its docs, also read Claude Code's folder.
+- **Whole sets, such as Superpowers:** install them as plugins. Their skills call each other by plugin name and can rely on hooks, which this script doesn't install.
+
+A pin stops surprise updates. It doesn't make a skill safe, so read a skill and its scripts before you add it. It also doesn't cover anything the skill downloads when it runs.
+
+### Keep the shared copy in ~/.config
+
+The skills CLI always writes to `~/.agents`, whatever `XDG_CONFIG_HOME` says. To keep the files in `~/.config/agents`, link it before the first install, when `~/.agents` doesn't exist yet:
+
+```bash
+ln -s .config/agents ~/.agents
+```
+
+The script creates the folder behind that link. If you run the CLI directly, create it yourself first, or the install fails.
+
 ## Native plugin packaging
 
 Plugins are a separate distribution layer. [Claude Code plugins](https://code.claude.com/docs/en/plugins-reference) and [OpenAI plugins](https://developers.openai.com/plugins/build/plugins) can bundle skills with additional capabilities and native installation experiences. Their manifests and distribution workflows are not standardized by Agent Skills. OpenAI recommends plugins for reusable distribution through its product ecosystem; installing standalone folders is its supported local route.
@@ -82,4 +105,6 @@ For this repository's current coding-agent scope, the GitHub plus skills-CLI rou
 
 `bash tests/distribution.sh` installs the pinned CLI and a copy of this repository's skills into temporary directories. It also adds a synthetic, more deeply nested life skill, then verifies every skill directory, every supporting file, the shared Claude link, and the project lock file. It repeats the global install for Claude Code, Codex, and OpenCode with `HOME` pointed at a temporary directory and checks that each tool can find every skill. It never installs into user skill directories. GitHub Actions runs the same check on PRs and pushes to `main`.
 
-Requirements: Bash, Node.js 22.20.0+, npm, Python 3, and network access to npm. Run `shellcheck tests/distribution.sh` for the shell linter. The test disables installer telemetry. It exercises the actual installer; it does not start paid model sessions or claim end-to-end harness behavior.
+`bash tests/sync-skills.sh` runs the borrowed-skills script with the same pinned CLI in temporary home directories. It covers clashes, removals, forks, and the `~/.config` link, and it installs every skill in the list, suggestions included. GitHub Actions runs it on Linux and macOS.
+
+Requirements: Bash, Node.js 22.20.0+, npm, Python 3, and network access to npm. The borrowed-skills test also needs GitHub. Run `shellcheck install/*.sh tests/distribution.sh tests/sync-skills.sh` for the shell linter. The test disables installer telemetry. It exercises the actual installer; it does not start paid model sessions or claim end-to-end harness behavior.

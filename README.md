@@ -28,6 +28,15 @@ Add `cursor gemini-cli` after `opencode` to target those agents too. This instal
 
 Merge skill changes to `main` to publish them, then rerun the command on each machine to refresh existing skills and discover new ones. Updates are explicit, not pushed automatically into running harnesses.
 
+To install other people's skills next to these, clone this repo and run:
+
+```bash
+install/sync-skills.sh --dry-run   # shows what would change
+install/sync-skills.sh
+```
+
+It installs every skill here plus the ones listed in [`install/borrowed-skills.txt`](install/borrowed-skills.txt), each pinned to a commit, so every machine gets the same versions. See [borrowed skills](docs/distribution.md#borrowed-skills).
+
 See [distribution](docs/distribution.md) for project installs, updates, removal, fixed revisions, supported paths, and the distinction between Agent Skills and native plugins.
 
 Keep skill names unique across categories. Bundle references and helpers with the skill that needs them, using relative paths so a skill can be used on its own. Add further categories only when actual skills need them.
@@ -36,4 +45,4 @@ This is a public repository. Examples are synthetic; private work artifacts, per
 
 ## Contributing
 
-Run `mise bootstrap` to install ShellCheck, the one tool here that a cloud session lacks. See [AGENTS.md](AGENTS.md) for conventions and [the create-pr scenarios](tests/create-pr.md) for behavioral checks. Run `bash tests/open-in-editor.sh` for the open-in-editor helper and `bash tests/cloud-setup.sh` for the cloud setup script. Run `bash tests/distribution.sh` to verify multi-agent installation and `shellcheck tests/distribution.sh` to lint the test. There is no application build step.
+Run `mise bootstrap` to install ShellCheck, the one tool here that a cloud session lacks. See [AGENTS.md](AGENTS.md) for conventions and [the create-pr scenarios](tests/create-pr.md) for behavioral checks. Run `bash tests/open-in-editor.sh` for the open-in-editor helper and `bash tests/cloud-setup.sh` for the cloud setup script. Run `bash tests/distribution.sh` to verify multi-agent installation, `bash tests/sync-skills.sh` for the borrowed-skills script, and `shellcheck install/*.sh tests/distribution.sh tests/sync-skills.sh` to lint them. There is no application build step.

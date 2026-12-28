@@ -1,0 +1,26 @@
+# Skills by other people, installed next to the ones in this repo by install/sync-skills.sh.
+#
+# One per line: owner/repo, full commit SHA, path to the skill folder.
+# The commit is the version you get on every machine. To update a skill, read what changed, then edit its SHA.
+# To make a skill your own, copy it into skills/ with its licence, then delete its line here.
+#
+# Nothing is borrowed yet. To try one of these, delete the "#: " in front of it. All are MIT licensed.
+
+# Questions a plan in rounds before you build. Overlaps Superpowers' brainstorming.
+#: mattpocock/skills c00d7366b32ef2322bdf338c32962d7599c189d9 skills/productivity/grilling
+
+# Builds a fast pass-or-fail check before any theory about a bug. Overlaps Superpowers' systematic-debugging.
+#: mattpocock/skills c00d7366b32ef2322bdf338c32962d7599c189d9 skills/engineering/diagnosing-bugs
+
+# Shared terms for designing a software factory. Its author marks it as beta.
+#: mattpocock/skills c00d7366b32ef2322bdf338c32962d7599c189d9 skills/in-progress/software-factory
+
+# Rules for cutting AI habits from writing. Runs only when you ask for it.
+#: cursor/plugins 3f7f415a493a0d5d42c8a178469f0146e8e7f6a1 pstack/skills/unslop
+
+# Turns mistakes that agents repeat into types, lints, and tests. Runs only when you ask for it.
+#: cursor/plugins 3f7f415a493a0d5d42c8a178469f0146e8e7f6a1 pstack/skills/correct
+
+# Shows plans and comparisons as pages you can mark up. The commit pins only a short pointer:
+# the skill downloads the newest lavish-axi from npm, instructions included, each time it runs.
+#: kunchenguid/lavish-axi f1929ced9c2112055661ae12619644a6ea25d332 skills/lavish

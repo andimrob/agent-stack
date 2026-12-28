@@ -22,7 +22,20 @@ jobs:
           python-version: '3.x'
       - name: Check skill structure
         run: python3 -m unittest discover -s tests
-      - name: Lint the distribution test
-        run: shellcheck tests/distribution.sh
+      - name: Lint the install script and tests
+        run: shellcheck install/*.sh tests/distribution.sh tests/sync-skills.sh
       - name: Install into a disposable project and verify every skill
         run: bash tests/distribution.sh
+
+  borrowed-skills:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '24'
+      - name: Sync skills into disposable home directories
+        run: bash tests/sync-skills.sh
