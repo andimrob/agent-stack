@@ -35,8 +35,8 @@ For the tested CLI, default global locations are:
 | Codex | `~/.agents/skills/<name>/` (canonical copy) |
 | OpenCode | `~/.agents/skills/<name>/` (reads the canonical copy; no separate link) |
 | Claude Code | `~/.claude/skills/<name>/` (link to the canonical copy) |
-| Cursor | `~/.cursor/skills/<name>/` (link) |
-| Gemini CLI | `~/.gemini/skills/<name>/` (link) |
+| Cursor | `~/.agents/skills/<name>/` (reads the canonical copy; no separate link) |
+| Gemini CLI | `~/.agents/skills/<name>/` (reads the canonical copy; no separate link) |
 
 Custom harness configuration can change these destinations; inspect the installer summary. See the [supported-agent table](https://github.com/vercel-labs/skills/blob/main/docs/agents.md).
 
@@ -67,6 +67,8 @@ Use the same `add` command with explicit `--agent` names for updates too. In ver
 ```bash
 npx --yes skills@1.7.6 remove create-pr --global --agent claude-code codex opencode
 ```
+
+Keep the `--agent` names. Without them, the CLI also deletes a skill of that name that you made for another harness. With them, it reports success but leaves the shared copy in `~/.agents/skills/` when `~/.cursor` or `~/.gemini` exists, so check that folder and delete the copy yourself.
 
 To try an unpublished checkout, run `add /absolute/path/to/agent-stack` instead of `add andimrob/agent-stack`. For a fixed release, use a GitHub tree URL at a tag or commit, for example `https://github.com/andimrob/agent-stack/tree/<tag-or-commit>`. A fixed revision stays fixed until you select a newer source. No release tag is required for the `main` workflow.
 
