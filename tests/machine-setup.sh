@@ -81,11 +81,11 @@ home = pathlib.Path(sys.argv[1])
 config = tomllib.loads((home / ".codex/config.toml").read_text())
 assert config["model"] == "mine"
 assert config["features"] == {"multi_agent": True, "network_proxy": True}
-assert config["default_permissions"] == "claude"
-assert f"{home}/.gnupg/S.gpg-agent" in config["permissions"]["claude"]["network"]["unix_sockets"]
+assert config["default_permissions"] == "agent"
+assert f"{home}/.gnupg/S.gpg-agent" in config["permissions"]["agent"]["network"]["unix_sockets"]
 PY
 grep -qx "# mine" "$HOME/.codex/config.toml" || fail "comments in Codex's settings are kept"
-[ -e "$HOME/.codex/rules/agent-stack.rules" ] || fail "Codex's command rules are in place"
+[ -e "$HOME/.codex/rules/agent.rules" ] || fail "Codex's command rules are in place"
 pass "Codex's settings are merged with what was there"
 
 snapshot >"$test_root/applied"

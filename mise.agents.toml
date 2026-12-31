@@ -9,4 +9,4 @@
 "~/.claude/settings.json/agent-stack" = { source = "{{ config_root }}/machine/home/.claude/settings.json", merge = true, prune = true, template = "tera", permissions = "0600" }
 
 "~/.codex/config.toml/agent-stack" = { source = "{{ config_root }}/machine/home/.codex/config.toml", merge = true, prune = true, template = "tera", permissions = "0600" }
-"~/.codex/rules/agent-stack.rules" = "{{ config_root }}/machine/home/.codex/rules/agent-stack.rules"
+"~/.codex/rules/agent.rules" = "{{ config_root }}/machine/home/.codex/rules/agent.rules"
