@@ -76,7 +76,7 @@
       "Bash(git push * master *)",
       "Bash(git push * master)",
       "Bash(git push *+*)",
-      "Bash(git push *:*)",
+      "Bash(git push *:**)",
       "Bash(git push --all*)",
       "Bash(git push --delete*)",
       "Bash(git push --force*)",
