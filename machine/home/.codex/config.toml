@@ -7,6 +7,12 @@ default_permissions = "agent"
 [features]
 network_proxy = true
 
+# Commits aren't signed, because signing can stop to ask a person.
+[shell_environment_policy.set]
+GIT_CONFIG_COUNT = "1"
+GIT_CONFIG_KEY_0 = "commit.gpgsign"
+GIT_CONFIG_VALUE_0 = "false"
+
 [permissions.agent]
 description = "The permissions every agent gets from agent-stack."
 extends = ":workspace"
@@ -35,6 +41,3 @@ allow_local_binding = true
 "*.rubygems.org" = "allow"
 "pypi.org" = "allow"
 "*.pypi.org" = "allow"
-
-[permissions.agent.network.unix_sockets]
-"{{ env.HOME }}/.gnupg/S.gpg-agent" = "allow"
