@@ -4,7 +4,7 @@ Everything a machine needs for my coding agents. It works beside any other setup
 
 ## Set it up
 
-It needs Git and [mise](https://mise.jdx.dev/installing-mise.html) 2026.12.22 or later. On Linux, also install the tools Claude Code's sandbox uses, because it refuses to start without them: `sudo apt-get install bubblewrap socat`. Ubuntu also stops the sandbox through AppArmor until you allow it.
+It needs Git and [mise](https://mise.jdx.dev/installing-mise.html) 2026.12.22 or later. On Linux, also install the tools Claude Code's sandbox uses, because it refuses to start without them: `sudo apt-get install bubblewrap socat`. Ubuntu's AppArmor also blocks the sandbox by default. My machines run Debian and macOS, so allowing it on Ubuntu isn't covered here.
 
 ```bash
 git clone https://github.com/andimrob/agent-stack ~/.local/share/agent-stack
@@ -24,7 +24,7 @@ After that, these work in every folder:
 | `mise run agents:check` | Starts each agent and reports whether it sees the guidance, plugins, settings and permissions |
 | `mise run agents:undo` | Removes what `apply` put in place |
 
-Run `check` after every `apply`. It needs `python3` but no API key, and it doesn't change your settings. It starts the real programs with a stand-in for the model, so it shows what they load, not whether a model follows it.
+Run `check` after every `apply`. It needs `python3` but no API key, and it doesn't change your settings. It starts the real programs. Claude and OpenCode talk to a stand-in for the model, and Codex reports what it would send without contacting one. So it shows what they load, not whether a model follows it.
 
 `apply` stops if a file already exists and isn't its own. Add `--force-dotfiles` to move the old file to `~/.local/state/mise/dotfiles-backups` and take its place. `undo` doesn't bring that file back, so copy it from there.
 

@@ -122,11 +122,11 @@ if $with_tools; then
   cp "$HOME/.claude/settings.json" "$HOME/.codex/config.toml" "$HOME/old"
   jq '.permissions.defaultMode = "acceptEdits" | .permissions.ask = [] | .enabledPlugins["ruby-lsp@claude-plugins-official"] = false' \
     "$HOME/old/settings.json" >"$HOME/.claude/settings.json"
-  sed 's/^default_permissions = .*/default_permissions = ":workspace"/' "$HOME/old/config.toml" >"$HOME/.codex/config.toml"
-  touch "$HOME/.codex/rules/claude.rules"
+  sed 's/^default_permissions = .*/default_permissions = ":workspace"/; s/^"\*\*.pypi.org" = .*//' "$HOME/old/config.toml" >"$HOME/.codex/config.toml"
+  echo 'prefix_rule(pattern=["eslint"], decision="prompt")' >"$HOME/.codex/rules/claude.rules"
   ! task check || fail "the check fails when something is missing"
   for problem in "Codex starts: a new terminal uses" "Claude sees" "Codex sees" "OpenCode sees" "Claude has its plugins .*: missing ruby-lsp" \
-    "Claude is in acceptEdits" "Claude .* must ask about: differs" "Codex uses the shared" "Codex can.t open .env" "Codex has no old rules"; do
+    "Claude is in acceptEdits" "Claude .* must ask about: differs" "Codex uses the shared .*default_permissions, permissions.agent" "Codex can.t open .env" "Codex has the shared list .*: differs on eslint" "Codex has no old rules"; do
     grep -q "^FAIL  $problem" "$test_root/out" || fail "the check notices: $problem"
   done
   pass "the check names what is missing"

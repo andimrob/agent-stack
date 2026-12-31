@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 HOME = Path.home()
 GUIDANCE = (ROOT / "guidance/personal.md").read_text().strip()
 CLAUDE = json.loads((ROOT / "machine/home/.claude/settings.json").read_text())
-CODEX_CONFIG = (ROOT / "machine/home/.codex/config.toml").read_text()
+CODEX = ROOT / "machine/home/.codex"
 TOOLS = {"claude": "Claude", "codex": "Codex", "opencode": "OpenCode", "pi": "pi", "wt": "worktrunk"}
 
 failures = 0
@@ -128,13 +128,15 @@ def check_tools():
     path = shell_path()
     for tool, name in TOOLS.items():
         ours, found = shutil.which(tool), shutil.which(tool, path=path)
-        code, out, err = run([tool, "--version"])
-        if code:
-            report(False, f"{name} starts", last_line(err, out))
+        code, out, err = run([found or tool, "--version"], env={"PATH": path} if found else None)
+        if not ours:
+            report(False, f"{name} starts", "it isn't installed")
         elif not found:
             report(False, f"{name} starts", "a new terminal doesn't find it, so check that your shell activates mise")
         elif "/mise/shims/" not in found and os.path.realpath(found) != os.path.realpath(ours):
             report(False, f"{name} starts", f"a new terminal uses {found} instead of mise's copy")
+        elif code:
+            report(False, f"{name} starts", last_line(err, out))
         else:
             report(True, f"{name} starts ({re.search(r'[0-9][0-9.]*[0-9]', out + err).group()})")
 
@@ -182,6 +184,37 @@ def check_claude(folder):
            last_line(*results))
 
 
+def codex_settings(home=None):
+    """The settings Codex says it uses, limited to the ones shared here."""
+    asks = [
+        {"id": 1, "method": "initialize", "params": {"clientInfo": {"name": "agents-check", "version": "1"}}},
+        {"method": "initialized"},
+        {"id": 2, "method": "config/read", "params": {}},
+    ]
+    env = {**os.environ, **({"CODEX_HOME": str(home)} if home else {})}
+    server = subprocess.Popen(["codex", "app-server"], env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                              stderr=subprocess.DEVNULL, encoding="utf-8")
+    timer = threading.Timer(60, server.kill)
+    timer.start()
+    try:
+        server.stdin.write("".join(json.dumps(ask) + "\n" for ask in asks))
+        server.stdin.flush()
+        answers = (json.loads(line) for line in server.stdout)
+        config = next((answer["result"]["config"] for answer in answers if answer.get("id") == 2), {})
+    finally:
+        timer.cancel()
+        server.kill()
+        server.communicate()
+    variables = (config.get("shell_environment_policy") or {}).get("set") or {}
+    return {
+        "approval_policy": config.get("approval_policy"),
+        "default_permissions": config.get("default_permissions"),
+        "permissions.agent": (config.get("permissions") or {}).get("agent"),
+        "features.network_proxy": (config.get("features") or {}).get("network_proxy"),
+        "commit signing": {name: value for name, value in variables.items() if name.startswith("GIT_CONFIG_")},
+    }
+
+
 def check_codex(folder):
     project = folder / "project"
     code, out, err = run(["codex", "debug", "prompt-input", "hi"], cwd=project)
@@ -192,22 +225,25 @@ def check_codex(folder):
     report(has_guidance(messages), "Codex sees the shared guidance")
     print("--    Codex has no shared plugins to check")
 
-    hidden = re.findall(r'^"(.+)" = "deny"$', CODEX_CONFIG, re.M)
-    blocked = re.findall(r'<entry access="deny"[^>]*><glob>(.*?)</glob>', " ".join(strings(messages)))
-    report(all(any(glob.endswith(f"/{path}") for glob in blocked) for path in hidden),
-           "Codex uses the shared `agent` permissions",
-           "check default_permissions in ~/.codex/config.toml")
+    shared_home = folder / "codex"
+    shared_home.mkdir()
+    shutil.copy(CODEX / "config.toml", shared_home)
+    shared, used = codex_settings(shared_home), codex_settings()
+    wrong = [name for name in shared if used[name] != shared[name] or not shared[name]]
+    report(not wrong, "Codex uses the shared `agent` permissions and settings",
+           f"look at {', '.join(wrong)} in ~/.codex/config.toml")
 
     folder_of_rules = Path(os.environ.get("CODEX_HOME", HOME / ".codex")) / "rules"
     files = sorted(folder_of_rules.glob("*.rules"))
     wrong = []
-    for command, expected in {"git diff HEAD": "allow", "npm run lint": "allow", "docker ps": "prompt",
-                              "git push --force": "prompt", "rm -rf build": "prompt"}.items():
+    rules = re.findall(r'^prefix_rule\(pattern=(\[.*\]), decision="(\w+)"\)$', (CODEX / "rules/agent.rules").read_text(), re.M)
+    for pattern, expected in rules:
+        command = json.loads(pattern)
         options = [option for file in files for option in ("--rules", str(file))]
-        code, out, err = run(["codex", "execpolicy", "check", *options, "--", *command.split()])
+        code, out, err = run(["codex", "execpolicy", "check", *options, "--", *command])
         if code or json.loads(out).get("decision") != expected:
-            wrong.append(command)
-    report(not wrong, "Codex has the shared list of what runs and what must ask", f"wrong for {', '.join(wrong)}")
+            wrong.append(" ".join(command))
+    report(not wrong, "Codex has the shared list of what runs and what must ask", f"differs on {', '.join(wrong[:3])}")
     report("claude.rules" not in [file.name for file in files], "Codex has no old rules file",
            f"delete {folder_of_rules / 'claude.rules'}")
 
