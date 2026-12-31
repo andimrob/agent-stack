@@ -1,5 +1,12 @@
-# Linked into ~/.config/mise/conf.d, so these tasks work in every folder.
-# MISE_CONFIG_DIR keeps them from applying the machine's own mise setup.
+# Linked into ~/.config/mise/conf.d, so these tools and tasks work in every folder.
+# MISE_CONFIG_DIR keeps the tasks from applying the machine's own mise setup.
+
+[tools]
+claude = { version = "latest", minimum_release_age = "1d" }
+codex = "0.178.0"
+opencode = "2.1.4"
+pi = "0.84.2"
+worktrunk = "0.85.1"
 
 [task_templates.agents]
 dir = "~"
@@ -37,7 +44,7 @@ run = 'mise bootstrap --from https://github.com/andimrob/agent-stack.git --from-
 extends = "agents"
 depends = ["agents:save"]
 description = "Get the latest coding agent setup and apply it"
-run = 'mise bootstrap --from https://github.com/andimrob/agent-stack.git --from-dir "$AGENT_STACK" --update --yes'
+run = ['mise bootstrap --from https://github.com/andimrob/agent-stack.git --from-dir "$AGENT_STACK" --update --yes', "mise upgrade claude"]
 
 [tasks."agents:undo"]
 extends = "agents"

@@ -1,3 +1,6 @@
+[bootstrap.packages]
+"brew-cask:claude" = { version = "latest", os = "macos" }
+
 [dotfiles]
 "~/.config/mise/conf.d/agent-stack.toml" = "{{ config_root }}/machine/mise/conf.d/agent-stack.toml"
 "~/.config/worktrunk/config.toml" = "{{ config_root }}/machine/home/.config/worktrunk/config.toml"
