@@ -1,0 +1,36 @@
+# What commands can reach while they run in the sandbox: files, websites and sockets.
+# rules/agent.rules decides which commands run without asking.
+
+approval_policy = "on-request"
+default_permissions = "agent"
+
+[features]
+network_proxy = true
+
+# Commits aren't signed, because signing can stop to ask a person.
+[shell_environment_policy.set]
+GIT_CONFIG_COUNT = "1"
+GIT_CONFIG_KEY_0 = "commit.gpgsign"
+GIT_CONFIG_VALUE_0 = "false"
+
+# "agent" is our name for these permissions. The other names are Codex's.
+[permissions.agent]
+extends = ":workspace"
+
+[permissions.agent.filesystem]
+glob_scan_max_depth = 16
+
+[permissions.agent.filesystem.":workspace_roots"]
+"**/.env" = "deny"
+"**/.env.*" = "deny"
+"**/secrets/**" = "deny"
+
+[permissions.agent.network]
+enabled = true
+allow_local_binding = true
+
+[permissions.agent.network.domains]
+"**.github.com" = "allow"
+"*.npmjs.org" = "allow"
+"**.rubygems.org" = "allow"
+"**.pypi.org" = "allow"

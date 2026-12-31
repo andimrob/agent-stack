@@ -1,0 +1,50 @@
+# Commands an agent can run without asking, and commands it must ask about first.
+# If you change them for one harness, change them for the others too. A test compares them.
+#
+# An allowed command runs outside the sandbox. Approvals you give while working are
+# saved in default.rules, which this setup doesn't touch.
+
+prefix_rule(pattern=["bundle", "install"], decision="allow")
+
+prefix_rule(pattern=["docker"], decision="prompt")
+
+prefix_rule(pattern=["eslint"], decision="allow")
+
+prefix_rule(pattern=["git", "branch"], decision="allow")
+prefix_rule(pattern=["git", "diff"], decision="allow")
+prefix_rule(pattern=["git", "force-push"], decision="prompt")
+prefix_rule(pattern=["git", "log"], decision="allow")
+prefix_rule(pattern=["git", "push", "--all"], decision="prompt")
+prefix_rule(pattern=["git", "push", "--delete"], decision="prompt")
+prefix_rule(pattern=["git", "push", "--force"], decision="prompt")
+prefix_rule(pattern=["git", "push", "--force-if-includes"], decision="prompt")
+prefix_rule(pattern=["git", "push", "--force-with-lease"], decision="prompt")
+prefix_rule(pattern=["git", "push", "--mirror"], decision="prompt")
+prefix_rule(pattern=["git", "push", "-d"], decision="prompt")
+prefix_rule(pattern=["git", "push", "-f"], decision="prompt")
+prefix_rule(pattern=["git", "status"], decision="allow")
+
+prefix_rule(pattern=["jest"], decision="allow")
+
+prefix_rule(pattern=["kubectl"], decision="prompt")
+
+prefix_rule(pattern=["npm", "install"], decision="allow")
+prefix_rule(pattern=["npm", "run"], decision="allow")
+
+prefix_rule(pattern=["pnpm", "install"], decision="allow")
+prefix_rule(pattern=["pnpm", "run"], decision="allow")
+
+prefix_rule(pattern=["prettier"], decision="allow")
+
+prefix_rule(pattern=["pytest"], decision="allow")
+
+prefix_rule(pattern=["rm", "-rf"], decision="prompt")
+
+prefix_rule(pattern=["rspec"], decision="allow")
+
+prefix_rule(pattern=["rubocop"], decision="allow")
+
+prefix_rule(pattern=["vitest"], decision="allow")
+
+prefix_rule(pattern=["yarn", "install"], decision="allow")
+prefix_rule(pattern=["yarn", "run"], decision="allow")

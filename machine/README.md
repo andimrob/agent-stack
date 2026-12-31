@@ -25,14 +25,21 @@ After that, these work in every folder:
 
 `apply` stops if a file already exists and isn't its own. Add `--force-dotfiles` to move the old file to `~/.local/state/mise/dotfiles-backups` and take its place. `undo` doesn't bring that file back, so copy it from there.
 
-Claude Code writes to its own settings file, so `apply` merges into it and leaves other settings alone. Lists are replaced whole: a command you allowed by hand on one machine is dropped at the next `apply`, so add it here instead. Every `apply` first copies the file to `~/.local/state/agent-stack`. `undo` leaves the merged settings in place. To go back completely, copy the first of those over it.
+Some harnesses write to their own settings files, so `apply` merges into those and leaves other settings alone. Lists are replaced whole: a command you allowed by hand on one machine is dropped at the next `apply`, so add it here instead. Every `apply` first copies the ones that exist to `~/.local/state/agent-stack`. `undo` leaves the merged settings in place. To go back completely, copy them back from the oldest folder there.
+
+## Before the first apply on a machine with Codex
+
+Delete `sandbox_mode` and `[sandbox_workspace_write]` from `~/.codex/config.toml` if they are there. They override the shared permissions, and mise can add settings but not take away ones it didn't write.
+
+If you used the old dotfiles, also delete `~/.codex/rules/claude.rules`. `agent.rules` replaces it, and Codex reads every rules file it finds.
 
 ## How it works
 
 - [`mise.agents.toml`](../mise.agents.toml) lists what goes where. mise reads it only when one of these tasks runs, so `mise bootstrap` in this repo still sets up only the tools for working on it.
 - [`mise/conf.d/agent-stack.toml`](mise/conf.d/agent-stack.toml) holds the tasks. They run `mise bootstrap` without the machine's own mise config, so they never apply it.
 - [`home/`](home) holds the files, at the paths they have in the home folder. They are linked, so an edit in the checkout takes effect at once.
-- [`guidance/personal.md`](../guidance/personal.md) is linked as the global instructions of Claude Code, Codex and OpenCode, so all three read the same text. It goes in their default folders, so a `CODEX_HOME` of your own is not covered.
+- Each harness with a settings file here has its own copy of the permissions, because each writes them differently. If you change one, change the others. A test fails when they differ, apart from rules that a harness can't express.
+- [`guidance/personal.md`](../guidance/personal.md) is linked as the global instructions of every harness set up here, so they all read the same text. It goes in their default folders, so a `CODEX_HOME` of your own is not covered.
 
 Only what an agent needs belongs here: something it would miss when nobody is watching. Shell aliases, the status line, themes and notifications are for a person, so they belong in the machine's own setup. `apply` leaves them alone.
 
