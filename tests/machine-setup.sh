@@ -41,6 +41,8 @@ mkdir -p "$HOME/.config/worktrunk"
 echo "# mine" >"$HOME/.config/worktrunk/config.toml"
 mkdir -p "$HOME/.claude"
 echo '{"apiKeyHelper": "mine", "permissions": {"allow": ["Bash(mine)"]}}' >"$HOME/.claude/settings.json"
+mkdir -p "$HOME/.codex"
+printf '%s\n' '# mine' 'model = "mine"' '[features]' 'multi_agent = true' >"$HOME/.codex/config.toml"
 snapshot >"$test_root/original"
 
 first_run preview || fail "preview works"
@@ -75,6 +77,19 @@ for hook in $(jq -r '.statusLine.command, .hooks[][].hooks[].command | split(" "
 done
 grep -rqF 'Bash(mine)' "$HOME/.local/state/agent-stack" || fail "the old Claude settings are saved"
 pass "Claude's settings are merged with what was there"
+
+python3 - "$HOME" <<'PY' || fail "Codex's settings are merged"
+import pathlib, sys, tomllib
+home = pathlib.Path(sys.argv[1])
+config = tomllib.loads((home / ".codex/config.toml").read_text())
+assert config["model"] == "mine"
+assert config["features"] == {"multi_agent": True, "network_proxy": True}
+assert config["default_permissions"] == "claude"
+assert f"{home}/.gnupg/S.gpg-agent" in config["permissions"]["claude"]["network"]["unix_sockets"]
+PY
+grep -qx "# mine" "$HOME/.codex/config.toml" || fail "comments in Codex's settings are kept"
+[ -e "$HOME/.codex/rules/claude.rules" ] || fail "Codex's command rules are in place"
+pass "Codex's settings are merged with what was there"
 
 snapshot >"$test_root/applied"
 task apply ${apply_options[@]+"${apply_options[@]}"} || fail "the installed task works"

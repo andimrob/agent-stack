@@ -1,0 +1,37 @@
+approval_policy = "on-request"
+default_permissions = "claude"
+
+[features]
+network_proxy = true
+
+[permissions.claude]
+description = "The same permissions as Claude Code, from agent-stack."
+extends = ":workspace"
+
+[permissions.claude.filesystem]
+{% if os() != "macos" %}glob_scan_max_depth = 16{% endif %}
+
+[permissions.claude.filesystem.":workspace_roots"]
+".env" = "deny"
+".env.*" = "deny"
+"secrets/**" = "deny"
+"**/.env" = "deny"
+"**/.env.*" = "deny"
+"**/secrets/**" = "deny"
+
+[permissions.claude.network]
+enabled = true
+allow_local_binding = true
+
+[permissions.claude.network.domains]
+"github.com" = "allow"
+"*.github.com" = "allow"
+"registry.npmjs.org" = "allow"
+"*.npmjs.org" = "allow"
+"rubygems.org" = "allow"
+"*.rubygems.org" = "allow"
+"pypi.org" = "allow"
+"*.pypi.org" = "allow"
+
+[permissions.claude.network.unix_sockets]
+"{{ env.HOME }}/.gnupg/S.gpg-agent" = "allow"
