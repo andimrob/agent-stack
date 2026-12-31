@@ -85,7 +85,7 @@ assert config["default_permissions"] == "claude"
 assert f"{home}/.gnupg/S.gpg-agent" in config["permissions"]["claude"]["network"]["unix_sockets"]
 PY
 grep -qx "# mine" "$HOME/.codex/config.toml" || fail "comments in Codex's settings are kept"
-[ -e "$HOME/.codex/rules/claude.rules" ] || fail "Codex's command rules are in place"
+[ -e "$HOME/.codex/rules/agent-stack.rules" ] || fail "Codex's command rules are in place"
 pass "Codex's settings are merged with what was there"
 
 snapshot >"$test_root/applied"
