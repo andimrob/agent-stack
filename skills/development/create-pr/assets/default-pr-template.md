@@ -39,6 +39,9 @@ prerequisite/follow-up PR or design links. Flag unresolved URLs without guessing
 Do not invent tickets or require ticket creation. Remove this section if there is
 no related work.
 For more than one ticket, use this table, with a full link to each ticket and commit.
+Use the commit subject as its link text. Mark a ticket that this PR only partly
+completes, and add a "No ticket" row for commits that belong to none. Put the
+tracker's closing word above the table, for completed tickets only.
 | Ticket | What it delivers | Commits |
 | --- | --- | --- |
 -->
