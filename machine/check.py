@@ -172,7 +172,8 @@ def check_claude(folder):
         rules = set(json.loads(found.group(1))) if found else set()
         wrong = sorted(rules ^ set(CLAUDE["permissions"][kind]))
         report(not wrong, f"Claude has the shared list of what it {meaning}", f"differs on {', '.join(wrong[:3])}")
-    broken = re.findall(r"\[permissions\] (Permission .*)$", text, re.M)
+    notes = re.findall(r"\[permissions\] (Permission .*)$", text, re.M)
+    broken = [note for note in notes if "It already matches" not in note]
     report(not broken, "Claude understands every permission rule", " ".join(broken))
 
     results = list(tool_results(server.requests))
