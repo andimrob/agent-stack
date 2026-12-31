@@ -7,14 +7,38 @@
 - Do not invent a ticket or tracker host, or require a new ticket for every PR. If only a key is known and its URL cannot be resolved, state that limitation.
 - Use `/task <full Jira ticket URL>` only when the repository's instructions require it. There is no global `/task` requirement.
 
+## Tickets
+
+- Make each ticket one atomic piece of work that a person can review in one sitting. This applies in every tracker.
+- Describe the result and why it matters, and say how the reviewer can tell that it is done. Leave out steps that the code will show.
+- If a ticket needs "and" to describe it, or its change would be too large to review, split it. Put the parts under a parent ticket and record which part blocks which.
+- The tickets are the plan. For work that needs more than one, write them all before you build, and wait for my review. They must show me the whole plan and the order.
+- Do not split so far that a ticket has no value or cannot be checked on its own.
+
 ## Commits and Pull Requests
 
 - Make each commit one complete, digestible step toward the branch's goal. A reviewer must be able to read it in one sitting and state what it does in one sentence.
 - Keep each commit buildable and its tests passing. Do not mix a refactor, a behavior change, and formatting in one commit.
-- Keep each PR to one reviewable change. When the work has several parts, split it into a stack of small PRs, each based on the one before it.
-- Before you commit or open a PR, check its size. If a reviewer cannot take in the diff quickly, split it.
-- Generated files, lockfiles, and mechanical renames can make a commit or PR large, because they are not complex to review. Keep them in their own commit.
+- Prefer small PRs. When the work is larger than one sitting of review, split it into a stack of small PRs, each based on the one before it. On GitHub, use its stacked pull requests (`gh stack`) when they are available.
+- A PR may complete several related tickets when it stays small. Then give each ticket its own commits, and do not mix two tickets in one commit.
+- In the PR description, link each ticket, and next to it link the commits that complete it. The reviewer can then open a ticket and check its commits against it.
+- Before you commit or open a PR, check its size. If a reviewer cannot take in the diff quickly, split it. More than about 1,500 changed lines, without generated files, is always too large.
+- Only generated files, lockfiles, and mechanical renames can make a commit or PR larger than that, because they are not complex to review. Keep them in their own commit.
 - Use Conventional Commits for commit messages and PR titles (for example, `fix(cache): skip expired entries`).
+
+## Evidence in Pull Requests
+
+Write each PR so that the reviewer can check that it is correct and safe, and does not have to trust you.
+
+- State the claims that the change depends on, such as "nothing calls this endpoint" or "this query is faster". Make each claim specific enough to be proved wrong.
+- Get the evidence before you ask for a review. Use the best source you can reach: production metrics, logs, a query result, a code search, a benchmark, or a before-and-after run.
+- Put the evidence next to its claim: the result, how you got it, the period or scope it covers, and a link that the reviewer can open. When the data lives in a tool such as Datadog, link a saved notebook or query. If the reviewer cannot open the source, or the PR is public and the source is private, say so in place of the link.
+- When a change is hard to follow or its proof is visual, make a page that explains it or shows it working, such as a Claude artifact, and link it in the PR. Build it from real runs, and use it to check your own work. Keep the main result in the PR.
+- Look for evidence that could prove the claim wrong. A count of zero proves nothing until you show that the same query finds real traffic.
+- Say what the evidence does not cover. If you cannot prove a claim, say so, and say what would prove it. Never present an assumption as a fact.
+- If the evidence contradicts the claim, stop and tell me before you continue.
+- Match the effort to the risk. A passing test is enough for a small change. A removal, a migration, or a change to production behavior needs more.
+- Do not put private data, internal links, or secrets in a public repository's PR.
 
 ## Branches
 

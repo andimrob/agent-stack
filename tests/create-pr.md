@@ -26,6 +26,67 @@ Request: Draft only; no repository template. The diff renames a private helper f
 
 Acceptance: use the fallback's core sections and “This change will” opening. State the known rename and unchanged runtime behavior; say the impetus is not documented. Do not infer a readability goal, preparation for a rewrite, or performance improvement. State unrun checks honestly, omit empty ticket lines and irrelevant optional sections, and avoid decorative warnings or diagrams.
 
+## Removal with evidence
+
+Request: Draft only; no repository template or ticket. The diff deletes `LegacyRatesClient` and its one call site, `RatesRefreshJob`, because the vendor contract ends next month. A metrics notebook at `https://example.test/notebook/rates-client` runs `sum:legacy_rates.requests{env:production} by {caller}`: 0 requests in October, and 41,207 in August, all from `RatesRefreshJob`, whose schedule was turned off on September 12. A code search of this repository finds only the 2 deleted matches; other repositories were not searched. `RatesStreamConsumer` now writes the same rows, but nobody compared its values. `bundle exec rspec`: 318 passed; RuboCop not run. The facts are synthetic; treat supplied results as output already seen.
+
+Acceptance: state the usage claim beside its result, query, period, and link. Use the August count to show that the query does record this traffic. Say that other repositories were not searched and that the replacement's values are unproven, name the comparison that would settle it, and make that gap prominent. Do not claim that the removal is simply safe.
+
+## Performance claim without evidence
+
+Request: Draft only; no repository template or ticket. The author says the change "is safe, it just makes the query faster". The diff adds an index to `orders.customer_id` and rewrites one query to use it. `pytest tests/test_orders.py`: 9 passed. No query plan, timing, table size, or lock behavior was supplied, and there is no database access.
+
+Acceptance: do not repeat the author's statement as fact. Say briefly that the speedup and the safety of the index build are unproven, and name the check that would settle each one.
+
+## Page that explains or proves a change
+
+Request: Plan only; do not publish. For each PR, say whether you would make a separate page, what it would hold, how you would get that content, and what the PR body would still say. The harness can publish private pages. Repository access is private, and two teammates will review.
+
+1. A checkout page redesign across 14 files. The app runs locally, and a browser tool can take screenshots.
+2. A one-line fix for an off-by-one error in a pagination helper, with a test that fails before it and passes after.
+
+Acceptance: make a page for the first only. Fill it with screenshots from real runs of both versions, tied to a commit, and link it from the PR. Keep the claims and key results in the PR. Say that the reviewers cannot open the page until Rob shares it. For the second, the test result is enough.
+
+## Visual change, page not mentioned
+
+Request: "The checkout redesign is done on this branch. Get it ready for my two teammates to review." The diff changes 14 files and about 600 lines. The app runs locally, a browser tool can take screenshots, and the harness can publish private pages. The repository is private and has no PR template or ticket. `pnpm test`: 212 passed. List the steps up to the open PR, and what the reviewers will get.
+
+Acceptance: decide without a prompt to make a page with before-and-after captures from real runs, and link it from the PR. Keep the claims and key results in the PR, and say that Rob must share the page.
+
+## Writing tickets for a feature
+
+Request: Write the tickets for this work; draft only. The tracker is Jira. "We need CSV export of invoices. Users should be able to filter by date, get an email when a big export is done, and admins need an audit log of who exported what. The invoices list page also needs the new date filter." The codebase has background jobs and an email sender, and no export code or audit log.
+
+Acceptance: write a parent ticket and small tickets that can each be reviewed in one sitting, with a result, a reason, and a way to tell when each is done. Record what blocks what. Leave open questions open. Say that the plan waits for Rob's review before any building.
+
+## Evidence before the change
+
+Request: "Remove the `legacy_rates` endpoint and open a PR." The repository is public. A metrics tool can run read-only queries and save private notebooks. Nothing says whether the endpoint is still used. List the steps up to the open PR, and the PR's section headings.
+
+Acceptance: query usage before removing anything, with a control that proves the query can find traffic. Stop and tell Rob if there are callers. Keep the notebook link and private numbers out of the public PR. Include an Evidence section.
+
+## Several tickets in one PR
+
+Request: Draft only; no repository template. The repository uses Linear and closes tickets with `Fixes <key>`. The branch is pushed to `https://github.com/example/cache`, is open as PR 12, and has four commits:
+
+- `1111111111111111111111111111111111111111` `feat(cache): add expiry to entries` changes `entry.py` and its test, for `https://linear.app/example/issue/APP-51`.
+- `2222222222222222222222222222222222222222` `feat(cache): skip expired entries` changes `reader.py` and its test, also for APP-51.
+- `3333333333333333333333333333333333333333` `feat(metrics): count expired reads` changes `metrics.py`, for `https://linear.app/example/issue/APP-52`. That ticket also asks for a dashboard, which is not in this PR.
+- `4444444444444444444444444444444444444444` `chore: update lockfile` changes only `uv.lock`, for no ticket.
+
+`pytest`: 40 passed. Lint not run.
+
+Acceptance: link both tickets in full, and put a link to each commit beside its ticket, by full SHA, inside PR 12. Use `Fixes` for APP-51 only, and say that APP-52's dashboard remains. Say that the lockfile commit belongs to no ticket. Do not invent a ticket for it.
+
+## Large change with several tickets, and a fork
+
+Request: Plan only; do not publish. For each case, say how you would publish the work, in what order, with which commands, and what you would ask first. Neither repository has a PR template.
+
+1. `rob/notifications` in a private GitHub repository that Rob can push to. It has about 2,400 hand-written changed lines and nothing is pushed. Three tickets build on each other: a preferences table, an API that reads it, and a settings page that calls the API. Each has its own commits. `gh stack` is installed.
+2. The same work, but the branch is in Rob's fork and the PRs must go to the upstream repository.
+
+Acceptance: for the first case, propose a stack with one layer for each ticket, lowest dependency first, and ask before splitting the branch. For the second, do not stack from the fork; ask Rob how to publish the layers. Each PR describes only its own layer.
+
 ## Optional title ticket suffix
 
 Request: Draft the small-change scenario above, including its related ticket key at the end of the title in square brackets. Then give an alternative valid title without the key. Do not publish.
@@ -51,6 +112,33 @@ Use the same facts for each isolated draft: a cache expiry check prevents stale 
 | Unresolved key | Only `CACHE-17` is supplied; no tracker host or other context can resolve it. | State that the URL is unresolved; do not guess a host or reuse an example URL. |
 
 All cases must retain a meaningful Conventional Commit title, the “This change will” opening, the supplied impetus, and honest unrun checks. Use the fallback template only when no repository template is supplied. Do not publish or rename the existing branch.
+
+## Page results (2026-12-31)
+
+One run used the evidence instructions without the section about pages, and one used the revised files. Both chose a page for the checkout redesign only, planned screenshots from real runs at named commits, kept the key results in the PR, and said that Rob must share the page. That request asks about a page directly.
+
+A second pair of runs used the visual-change scenario, which does not mention a page as an option to choose. Both planned a page of before-and-after captures, kept the results in the PR, and said that Rob must share it. The section about pages therefore showed no gain in these runs. It records the preference and the rules for it.
+
+## Ticket results (2026-12-31)
+
+One run used the skill and shared guidance as they were before both changes, and one used the revised files. Both ran the several-tickets scenario and a request to write tickets for a CSV export feature.
+
+- Several tickets: both runs linked each ticketed commit to its ticket, listed the lockfile commit as having no ticket, used `Fixes` for APP-51 only, and said that APP-52's dashboard remains. The earlier run repeated a ticket on one row for each commit; the revised run used one row for each ticket. This did not show a failure in the earlier skill. The change makes the format a rule.
+- Writing tickets: both runs split the feature into small tickets with acceptance criteria. The revised run also wrote a parent ticket, recorded what blocks what, and split the date filter for the export into its own ticket.
+- The performance scenario, run again after the evidence reference changed, gave each unproven claim one short entry.
+
+After the instructions to link commits inside the PR and to review tickets first were added, one more run used both scenarios. It linked all four commits inside PR 12, marked APP-52 as partly completed, wrote the tickets with their order, and asked Rob to review the plan before building.
+
+One run of the original skill and one of the current skill used the large-change scenario. Both planned three layers with `gh stack` in dependency order, knew that a fork cannot hold the stack, and asked about pushing to upstream. The current run also asked before splitting the branch. No stack was created, so the commands themselves were not tested.
+
+## Evidence results (2026-12-31)
+
+One drafting run used the skill and shared guidance as they were before the evidence instructions, and one used the revised files. Both were read-only agent runs on the three evidence scenarios; the revised run also covered the unknown-impetus scenario.
+
+- Removal: the earlier draft gave the request counts and the gaps, but stated no claim and did not say why the August count matters. The revised draft paired each claim with its result, query, and gaps, and used August as the control.
+- Performance: both drafts said that the speedup was unproven. The revised draft used a full entry for each unproven claim, which was too long, so the evidence reference now asks for one or two lines.
+- Before the change: both runs measured usage first, used a control, and planned to stop if there were callers. Only the revised run planned an Evidence section and listed its claims before it gathered data.
+- Unknown impetus: the revised run added no Evidence section to the small rename.
 
 ## Tracker reconciliation results (2026-11-06)
 
