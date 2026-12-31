@@ -66,11 +66,11 @@ pass "every agent has the shared guidance"
 
 jq -e --arg home "$HOME" '
   .apiKeyHelper == "mine" and .theme == "mine"
-  and .permissions.defaultMode == "auto"
+  and .model == "opus" and .permissions.defaultMode == "auto"
   and (.permissions.allow | index("Bash(git status)") != null and index("Bash(mine)") == null)
   and .sandbox.network.allowUnixSockets == [$home + "/.gnupg/S.gpg-agent"]
 ' "$HOME/.claude/settings.json" >/dev/null || fail "Claude's settings are merged"
-grep -rqF 'Bash(mine)' "$HOME/.local/state/agent-stack" || fail "the old Claude settings are saved"
+grep -qF 'Bash(mine)' "$HOME"/.local/state/agent-stack/*/.claude/settings.json || fail "the old Claude settings are saved"
 pass "Claude's settings are merged with what was there"
 
 snapshot >"$test_root/applied"
@@ -81,7 +81,8 @@ pass "applying again changes nothing"
 [ ! -e "$HOME/machine-hook-ran" ] && [ ! -e "$HOME/machine-file" ] || fail "the machine's own setup is left alone"
 pass "the machine's own mise setup is left alone"
 
+cp "$HOME/.claude/settings.json" "$test_root/merged.json"
 task undo || fail "undo works"
 [ ! -e "$HOME/.config/worktrunk/config.toml" ] && [ ! -e "$HOME/.config/mise/conf.d/agent-stack.toml" ] || fail "undo removes what apply added"
-jq -e '.apiKeyHelper == "mine"' "$HOME/.claude/settings.json" >/dev/null || fail "undo keeps the machine's own Claude settings"
+cmp -s "$test_root/merged.json" "$HOME/.claude/settings.json" || fail "undo leaves Claude's settings as they are"
 pass "undo removes what apply added"
