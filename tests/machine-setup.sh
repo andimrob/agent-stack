@@ -22,7 +22,7 @@ git -C "$repo_root" ls-files -z --cached --others --exclude-standard --deduplica
 config="$checkout/machine/mise/conf.d/agent-stack.toml"
 $with_tools || { sed '/^\[tools\]/,/^$/d' "$config" >"$test_root/config" && cp "$test_root/config" "$config"; }
 git -C "$checkout" init -q
-git -C "$checkout" remote add origin https://github.com/andimrob/agent-stack.git
+git -C "$checkout" remote add origin "$(awk '/^git clone/ { print $3 }' "$checkout/machine/README.md")"
 
 pass() { echo "PASS: $1"; }
 fail() { echo "FAIL: $1" >&2; [ ! -f "$test_root/out" ] || cat "$test_root/out" >&2; exit 1; }

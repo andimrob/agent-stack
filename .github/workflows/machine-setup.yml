@@ -57,3 +57,30 @@ jobs:
         run: shellcheck tests/machine-setup.sh
       - name: Apply to a disposable home folder
         run: bash tests/machine-setup.sh
+
+  # GitHub's own machines come with Node and much more. This one has only what the README asks for.
+  bare-debian:
+    name: apply (bare Debian)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Download mise
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/mise" "https://github.com/jdx/mise/releases/download/v$MISE_VERSION/mise-v$MISE_VERSION-linux-x64"
+          echo "6fccfeffe5fc872215209080c227cd2fd7705eb6d586fec0b4508f8fe06ce0ed  $RUNNER_TEMP/mise" | sha256sum --check
+          chmod +x "$RUNNER_TEMP/mise"
+      - name: Let the container make a sandbox
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Apply in a new Debian container
+        run: |
+          docker run --rm --env GITHUB_TOKEN \
+            --security-opt seccomp=unconfined --security-opt apparmor=unconfined --security-opt systempaths=unconfined \
+            --volume "$PWD:/repo:ro" --volume "$RUNNER_TEMP/mise:/usr/local/bin/mise:ro" debian:13 bash -euc '
+              apt-get update -qq
+              apt-get install -y -qq git python3 bubblewrap socat >/dev/null
+              ! command -v node || { echo "This image has Node, so it no longer tests a machine without it"; exit 1; }
+              git config --system --add safe.directory /repo
+              bash /repo/tests/machine-setup.sh'
