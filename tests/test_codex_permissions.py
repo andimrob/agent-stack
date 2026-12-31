@@ -30,6 +30,10 @@ CLAUDE_ONLY = {
 }
 
 
+# Claude's "--force*" covers these, but Codex matches whole words.
+CODEX_ONLY = {"git push --force-with-lease", "git push --force-if-includes"}
+
+
 def claude_commands(decision):
     return {
         entry.removeprefix("Bash(").removesuffix(")").removesuffix("*").strip()
@@ -48,11 +52,13 @@ class CodexMatchesClaudeTest(unittest.TestCase):
         self.assertEqual(codex_commands("allow"), claude_commands("allow"))
 
     def test_asks_about_the_same_commands(self):
-        self.assertEqual(codex_commands("prompt"), claude_commands("ask"))
+        self.assertEqual(codex_commands("prompt"), claude_commands("ask") | CODEX_ONLY)
 
     def test_hides_the_same_files(self):
-        hidden = {re.sub(r"^\w+\((.*)\)$", r"\1", entry) for entry in CLAUDE["permissions"]["deny"]}
-        self.assertEqual(PROFILE["filesystem"][":workspace_roots"], dict.fromkeys(hidden, "deny"))
+        for tool in ("Read", "Edit"):
+            hidden = re.findall(rf"^{tool}\((.*)\)$", "\n".join(CLAUDE["permissions"]["deny"]), re.M)
+            with self.subTest(tool=tool):
+                self.assertEqual(PROFILE["filesystem"][":workspace_roots"], dict.fromkeys(hidden, "deny"))
 
     def test_reaches_the_same_network(self):
         network = CLAUDE["sandbox"]["network"]
@@ -71,6 +77,7 @@ class CodexDecisionTest(unittest.TestCase):
             "npm run lint": "allow",
             "git diff HEAD": "allow",
             "git push --force origin main": "prompt",
+            "git push --force-with-lease origin main": "prompt",
             "docker ps": "prompt",
             "rm -rf build": "prompt",
             "git commit -m example": None,
