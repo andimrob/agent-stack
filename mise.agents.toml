@@ -1,3 +1,7 @@
 [dotfiles]
 "~/.config/mise/conf.d/agent-stack.toml" = "{{ config_root }}/machine/mise/conf.d/agent-stack.toml"
 "~/.config/worktrunk/config.toml" = "{{ config_root }}/machine/home/.config/worktrunk/config.toml"
+
+"~/.claude/CLAUDE.md" = "{{ config_root }}/guidance/personal.md"
+"~/.codex/AGENTS.md" = "{{ config_root }}/guidance/personal.md"
+"~/.config/opencode/AGENTS.md" = "{{ config_root }}/guidance/personal.md"
