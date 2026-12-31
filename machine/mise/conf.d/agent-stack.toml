@@ -16,13 +16,26 @@ extends = "agents"
 description = "Show what agents:apply would change"
 run = ['mise --cd "$AGENT_STACK" bootstrap --dry-run --force-dotfiles', 'mise --cd "$AGENT_STACK" dotfiles diff']
 
+# mise saves the files it replaces, but not the ones it merges settings into.
+[tasks."agents:save"]
+extends = "agents"
+description = "Copy the agents' settings files before they change"
+run = """
+saved=~/.local/state/agent-stack/$(date +%Y%m%d-%H%M%S)-$$
+for file in .claude/settings.json .codex/config.toml; do
+  [ ! -f "$file" ] || { mkdir -p "$saved/${file%/*}" && cp -p "$file" "$saved/$file"; } || exit 1
+done
+"""
+
 [tasks."agents:apply"]
 extends = "agents"
+depends = ["agents:save"]
 description = "Put the coding agent setup in place"
 run = 'mise bootstrap --from https://github.com/andimrob/agent-stack.git --from-dir "$AGENT_STACK" --yes'
 
 [tasks."agents:update"]
 extends = "agents"
+depends = ["agents:save"]
 description = "Get the latest coding agent setup and apply it"
 run = 'mise bootstrap --from https://github.com/andimrob/agent-stack.git --from-dir "$AGENT_STACK" --update --yes'
 

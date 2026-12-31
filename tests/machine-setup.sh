@@ -3,6 +3,7 @@
 # apply, for example --skip tools to run without downloading anything. The test adds
 # --force-dotfiles itself.
 set -euo pipefail
+shopt -s extglob
 trap 'echo "FAIL: line $LINENO" >&2' ERR
 
 repo_root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
@@ -38,6 +39,8 @@ final = "touch ~/machine-hook-ran"
 TOML
 mkdir -p "$HOME/.config/worktrunk"
 echo "# mine" >"$HOME/.config/worktrunk/config.toml"
+mkdir -p "$HOME/.claude"
+echo '{"apiKeyHelper": "mine", "theme": "mine", "permissions": {"allow": ["Bash(mine)"]}, "sandbox": {"network": {"allowUnixSockets": ["/mine"]}}}' >"$HOME/.claude/settings.json"
 snapshot >"$test_root/original"
 
 first_run preview || fail "preview works"
@@ -61,6 +64,15 @@ for file in .claude/CLAUDE.md .codex/AGENTS.md .config/opencode/AGENTS.md; do
 done
 pass "every agent has the shared guidance"
 
+jq -e '
+  .apiKeyHelper == "mine" and .theme == "mine"
+  and .model == "opus" and .permissions.defaultMode == "auto"
+  and (.permissions.allow | index("Bash(git status)") != null and index("Bash(mine)") == null)
+  and .sandbox.failIfUnavailable and .sandbox.network.allowUnixSockets == []
+' "$HOME/.claude/settings.json" >/dev/null || fail "Claude's settings are merged"
+grep -qF 'Bash(mine)' "$HOME"/.local/state/agent-stack/*/.claude/settings.json || fail "the old Claude settings are saved"
+pass "Claude's settings are merged with what was there"
+
 snapshot >"$test_root/applied"
 task apply ${apply_options[@]+"${apply_options[@]}"} || fail "the installed task works"
 snapshot | diff "$test_root/applied" - || fail "applying again changes nothing"
@@ -69,6 +81,8 @@ pass "applying again changes nothing"
 [ ! -e "$HOME/machine-hook-ran" ] && [ ! -e "$HOME/machine-file" ] || fail "the machine's own setup is left alone"
 pass "the machine's own mise setup is left alone"
 
+cp "$HOME/.claude/settings.json" "$test_root/merged.json"
 task undo || fail "undo works"
 [ ! -e "$HOME/.config/worktrunk/config.toml" ] && [ ! -e "$HOME/.config/mise/conf.d/agent-stack.toml" ] || fail "undo removes what apply added"
+cmp -s "$test_root/merged.json" "$HOME/.claude/settings.json" || fail "undo leaves Claude's settings as they are"
 pass "undo removes what apply added"

@@ -5,3 +5,5 @@
 "~/.claude/CLAUDE.md" = "{{ config_root }}/guidance/personal.md"
 "~/.codex/AGENTS.md" = "{{ config_root }}/guidance/personal.md"
 "~/.config/opencode/AGENTS.md" = "{{ config_root }}/guidance/personal.md"
+
+"~/.claude/settings.json/agent-stack" = { source = "{{ config_root }}/machine/home/.claude/settings.json", merge = true, prune = true, permissions = "0600" }

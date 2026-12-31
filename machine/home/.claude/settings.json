@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "autoUpdatesChannel": "latest",
+  "cleanupPeriodDays": 60,
+  "effortLevel": "xhigh",
+  "enabledPlugins": {
+    "code-review@claude-plugins-official": true,
+    "code-simplifier@claude-plugins-official": true,
+    "ruby-lsp@claude-plugins-official": true,
+    "superpowers@claude-plugins-official": true,
+    "worktrunk@worktrunk": true
+  },
+  "env": {
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "400000",
+    "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1",
+    "DISABLE_AUTOUPDATER": "1",
+    "GIT_CONFIG_COUNT": "1",
+    "GIT_CONFIG_KEY_0": "commit.gpgsign",
+    "GIT_CONFIG_VALUE_0": "false"
+  },
+  "extraKnownMarketplaces": {
+    "worktrunk": {
+      "source": {
+        "repo": "max-sixty/worktrunk",
+        "source": "github"
+      }
+    }
+  },
+  "model": "opus",
+  "outputStyle": "Concise",
+  "permissions": {
+    "allow": [
+      "Bash(bundle install *)",
+
+      "Bash(eslint *)",
+
+      "Bash(git branch *)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git status)",
+
+      "Bash(jest *)",
+
+      "Bash(npm install *)",
+      "Bash(npm run *)",
+
+      "Bash(pnpm install *)",
+      "Bash(pnpm run *)",
+
+      "Bash(prettier *)",
+
+      "Bash(pytest *)",
+
+      "Bash(rspec *)",
+
+      "Bash(rubocop *)",
+
+      "Bash(vitest *)",
+
+      "Bash(yarn install *)",
+      "Bash(yarn run *)"
+    ],
+    "ask": [
+      "Bash(docker *)",
+
+      "Bash(git -C * push *)",
+      "Bash(git force-push *)",
+      "Bash(git push * --all*)",
+      "Bash(git push * --delete*)",
+      "Bash(git push * --force*)",
+      "Bash(git push * --mirror*)",
+      "Bash(git push * -d *)",
+      "Bash(git push * -f*)",
+      "Bash(git push * main *)",
+      "Bash(git push * main)",
+      "Bash(git push * master *)",
+      "Bash(git push * master)",
+      "Bash(git push *+*)",
+      "Bash(git push *:*)",
+      "Bash(git push --all*)",
+      "Bash(git push --delete*)",
+      "Bash(git push --force*)",
+      "Bash(git push --mirror*)",
+      "Bash(git push -d *)",
+      "Bash(git push -f*)",
+
+      "Bash(kubectl *)",
+
+      "Bash(rm -rf *)"
+    ],
+    "defaultMode": "auto",
+    "deny": [
+      "Edit(**/.env)",
+      "Edit(**/.env.*)",
+      "Edit(**/secrets/**)",
+      "Edit(.env)",
+      "Edit(.env.*)",
+      "Edit(secrets/**)",
+
+      "Read(**/.env)",
+      "Read(**/.env.*)",
+      "Read(**/secrets/**)",
+      "Read(.env)",
+      "Read(.env.*)",
+      "Read(secrets/**)"
+    ]
+  },
+  "respectGitignore": true,
+  "sandbox": {
+    "autoAllowBashIfSandboxed": true,
+    "enabled": true,
+    "failIfUnavailable": true,
+    "network": {
+      "allowLocalBinding": true,
+      "allowUnixSockets": [],
+      "allowedDomains": [
+        "*.github.com",
+        "github.com",
+        "*.npmjs.org",
+        "registry.npmjs.org",
+        "*.pypi.org",
+        "pypi.org",
+        "*.rubygems.org",
+        "rubygems.org"
+      ]
+    }
+  },
+  "skipDangerousModePermissionPrompt": true
+}
