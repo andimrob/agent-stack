@@ -4,6 +4,8 @@
 [dotfiles]
 "~/.config/mise/conf.d/agent-stack.toml" = "{{ config_root }}/machine/mise/conf.d/agent-stack.toml"
 "~/.config/worktrunk/config.toml" = "{{ config_root }}/machine/home/.config/worktrunk/config.toml"
+"~/.config/zsh/90-agents.zsh" = "{{ config_root }}/machine/home/.config/zsh/90-agents.zsh"
+"~/.config/tmux/agents.conf" = "{{ config_root }}/machine/home/.config/tmux/agents.conf"
 
 "~/.claude/CLAUDE.md" = "{{ config_root }}/guidance/personal.md"
 "~/.codex/AGENTS.md" = "{{ config_root }}/guidance/personal.md"

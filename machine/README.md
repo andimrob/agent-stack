@@ -31,6 +31,12 @@ Claude Code and Codex write to their own settings files, so `apply` merges into 
 
 Delete `sandbox_mode` and `[sandbox_workspace_write]` from `~/.codex/config.toml` if they are there. They override the shared permissions, and mise can add settings but not take away ones it didn't write.
 
+## Shell and tmux
+
+- zsh needs to read `~/.config/zsh/*.zsh`, after mise is on. That loads the worktrunk and Claude shortcuts. `anthropic-key` loads the API key from 1Password into one shell.
+- tmux needs `source-file -q ~/.config/tmux/agents.conf`, and `#{E:@claude_dot}` in the window format, to show Claude's state.
+- Git reads one global ignore file and can't include another, so the lines for agents' files stay in the machine's own.
+
 ## How it works
 
 - [`mise.agents.toml`](../mise.agents.toml) lists what goes where. mise reads it only when one of these tasks runs, so `mise bootstrap` in this repo still sets up only the tools for working on it.

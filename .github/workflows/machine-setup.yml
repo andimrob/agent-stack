@@ -29,6 +29,8 @@ jobs:
           echo "$MISE_SHA256  $HOME/bin/mise" | sha256sum --check
           chmod +x ~/bin/mise
           echo "$HOME/bin" >>"$GITHUB_PATH"
+      - name: Install the shells it configures
+        run: sudo apt-get update -q && sudo apt-get install -yq zsh tmux
       - name: Lint the scripts
         run: shellcheck tests/machine-setup.sh machine/home/.claude/*.sh
       - name: Apply to a disposable home folder

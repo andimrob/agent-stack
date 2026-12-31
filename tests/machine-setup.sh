@@ -96,6 +96,31 @@ grep -qx "# mine" "$HOME/.codex/config.toml" || fail "comments in Codex's settin
 [ -e "$HOME/.codex/rules/claude.rules" ] || fail "Codex's command rules are in place"
 pass "Codex's settings are merged with what was there"
 
+mkdir -p "$test_root/bin"
+printf '%s\n' '#!/bin/sh' 'echo synthetic-key' >"$test_root/bin/op"
+printf '%s\n' '#!/bin/sh' 'echo "wt() { :; }"' >"$test_root/bin/wt"
+chmod +x "$test_root/bin/"*
+# shellcheck disable=SC2016
+env -u ANTHROPIC_API_KEY PATH="$test_root/bin:$PATH" zsh -fc '
+  source ~/.config/zsh/90-agents.zsh
+  [[ $aliases[wts] == "wt switch" && $aliases[cl] == "claude --ide" ]] || exit 1
+  [[ $(whence -w wt) == "wt: function" ]] || exit 2
+  [[ -z ${ANTHROPIC_API_KEY-} ]] || exit 3
+  anthropic-key && [[ $(printenv ANTHROPIC_API_KEY) == synthetic-key ]] || exit 4
+' >"$test_root/out" 2>&1 || fail "the shell shortcuts work"
+pass "the shell has the shortcuts, and the API key only on request"
+
+tmux() { env -u TMUX TMUX_TMPDIR="$test_root" tmux -u "$@"; }
+tmux -f "$HOME/.config/tmux/agents.conf" new-session -d
+for state in "blocked colour160" "idle colour214" "busy colour240"; do
+  tmux set -w @claude "${state% *}"
+  tmux display -p '#{E:@claude_dot}' | grep -q "${state#* }.*●" || { tmux kill-server; fail "tmux shows a dot for ${state% *}"; }
+done
+tmux set -wu @claude
+[ -z "$(tmux display -p '#{E:@claude_dot}')" ] || { tmux kill-server; fail "tmux shows no dot without Claude"; }
+tmux kill-server
+pass "tmux shows Claude's state"
+
 snapshot >"$test_root/applied"
 task apply ${apply_options[@]+"${apply_options[@]}"} || fail "the installed task works"
 snapshot | diff "$test_root/applied" - || fail "applying again changes nothing"
