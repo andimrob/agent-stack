@@ -34,7 +34,7 @@ Delete `sandbox_mode` and `[sandbox_workspace_write]` from `~/.codex/config.toml
 ## How it works
 
 - [`mise.agents.toml`](../mise.agents.toml) lists what goes where. mise reads it only when one of these tasks runs, so `mise bootstrap` in this repo still sets up only the tools for working on it.
-- [`mise/conf.d/agent-stack.toml`](mise/conf.d/agent-stack.toml) holds the command-line tools and the tasks. Claude Code follows its latest release, a day behind, and the others stay at the version written there. The tasks run `mise bootstrap` without the machine's own mise config, so they never apply it. On a Mac, `apply` also installs the Claude app.
+- [`mise/conf.d/agent-stack.toml`](mise/conf.d/agent-stack.toml) holds the command-line tools and the tasks. Claude Code follows its latest release, a day behind, and the others stay at the version written there. The tasks run `mise bootstrap` without the machine's own mise config, so they never apply it.
 - [`home/`](home) holds the files, at the paths they have in the home folder. They are linked, so an edit in the checkout takes effect at once.
 - Codex has its own copy of the permissions in Claude's settings, because it can express only part of them. A test compares the two, so a change to one without the other fails.
 - [`guidance/personal.md`](../guidance/personal.md) is linked as the global instructions of Claude Code, Codex and OpenCode, so all three read the same text. It goes in their default folders, so a `CODEX_HOME` of your own is not covered.
