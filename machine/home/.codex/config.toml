@@ -1,3 +1,6 @@
+# What commands can reach while they run in the sandbox: files, websites and sockets.
+# rules/agent.rules decides which commands run without asking.
+
 approval_policy = "on-request"
 default_permissions = "agent"
 
