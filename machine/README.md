@@ -25,6 +25,8 @@ After that, these work in every folder:
 
 `apply` stops if a file already exists and isn't its own. Add `--force-dotfiles` to move the old file to `~/.local/state/mise/dotfiles-backups` and take its place. `undo` doesn't bring that file back, so copy it from there.
 
+Claude Code writes to its own settings file, so `apply` merges into it and leaves other settings alone. Lists are replaced whole: a command you allowed by hand on one machine is dropped at the next `apply`, so add it here instead. Every `apply` first copies the file to `~/.local/state/agent-stack`. `undo` leaves the merged settings in place. To go back completely, copy the first of those over it.
+
 ## How it works
 
 - [`mise.agents.toml`](../mise.agents.toml) lists what goes where. mise reads it only when one of these tasks runs, so `mise bootstrap` in this repo still sets up only the tools for working on it.

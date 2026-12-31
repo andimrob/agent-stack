@@ -12,4 +12,4 @@ This repository holds personal agent skills and related customizations. Keep eac
 
 For distribution changes or new skills, run `bash tests/distribution.sh` and `shellcheck tests/distribution.sh`. The check installs into temporary project directories, never user skill directories. Keep the tested skills-CLI version aligned between the test and installation docs. Validate skill metadata and relative links, run relevant behavioral scenarios, and check `git diff --check` for documentation changes. Run `python3 -m unittest discover -s tests` for skills with structural tests.
 
-For changes to `machine/` or `mise.agents.toml`, run `bash tests/machine-setup.sh` and `shellcheck tests/machine-setup.sh`. The test applies the setup to a temporary home folder, never your own.
+For changes to `machine/` or `mise.agents.toml`, run `bash tests/machine-setup.sh` and `shellcheck tests/machine-setup.sh machine/home/.claude/*.sh`. The test applies the setup to a temporary home folder, never your own.

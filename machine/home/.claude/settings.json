@@ -1,0 +1,203 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "agentPushNotifEnabled": true,
+  "autoUpdatesChannel": "latest",
+  "cleanupPeriodDays": 60,
+  "effortLevel": "xhigh",
+  "enabledPlugins": {
+    "code-review@claude-plugins-official": true,
+    "code-simplifier@claude-plugins-official": true,
+    "ruby-lsp@claude-plugins-official": true,
+    "superpowers@claude-plugins-official": true,
+    "worktrunk@worktrunk": true
+  },
+  "env": {
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "400000",
+    "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1",
+    "DISABLE_AUTOUPDATER": "1",
+    "GIT_CONFIG_COUNT": "1",
+    "GIT_CONFIG_KEY_0": "commit.gpgsign",
+    "GIT_CONFIG_VALUE_0": "false"
+  },
+  "extraKnownMarketplaces": {
+    "worktrunk": {
+      "source": {
+        "repo": "max-sixty/worktrunk",
+        "source": "github"
+      }
+    }
+  },
+  "hooks": {
+    "Notification": [
+      {
+        "hooks": [
+          {
+            "command": "$HOME/.claude/tmux-state.sh blocked",
+            "type": "command"
+          }
+        ],
+        "matcher": "permission_prompt|agent_needs_input|elicitation_dialog|elicitation_url_dialog"
+      },
+      {
+        "hooks": [
+          {
+            "command": "$HOME/.claude/tmux-state.sh idle",
+            "type": "command"
+          }
+        ],
+        "matcher": "idle_prompt|agent_completed"
+      }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "command": "$HOME/.claude/tmux-state.sh busy",
+            "type": "command"
+          }
+        ],
+        "matcher": ""
+      }
+    ],
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "command": "$HOME/.claude/tmux-state.sh blocked",
+            "type": "command"
+          }
+        ],
+        "matcher": "AskUserQuestion|ExitPlanMode"
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "command": "$HOME/.claude/tmux-state.sh off",
+            "type": "command"
+          }
+        ],
+        "matcher": ""
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "command": "$HOME/.claude/tmux-state.sh idle",
+            "type": "command"
+          }
+        ],
+        "matcher": ""
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "command": "$HOME/.claude/tmux-state.sh busy",
+            "type": "command"
+          }
+        ],
+        "matcher": ""
+      }
+    ]
+  },
+  "model": "claude-opus-4-8[1m]",
+  "outputStyle": "Concise",
+  "permissions": {
+    "allow": [
+      "Bash(npm run *)",
+      "Bash(yarn run *)",
+      "Bash(pnpm run *)",
+      "Bash(rubocop *)",
+      "Bash(prettier *)",
+      "Bash(eslint *)",
+      "Bash(git status)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git branch *)",
+      "Bash(npm install *)",
+      "Bash(pnpm install *)",
+      "Bash(yarn install *)",
+      "Bash(bundle install *)",
+      "Bash(pytest *)",
+      "Bash(rspec *)",
+      "Bash(jest *)",
+      "Bash(vitest *)"
+    ],
+    "ask": [
+      "Bash(git push --force*)",
+      "Bash(git push * --force*)",
+      "Bash(git push -f*)",
+      "Bash(git push * -f*)",
+      "Bash(git push *+*)",
+      "Bash(git push --delete*)",
+      "Bash(git push * --delete*)",
+      "Bash(git push -d *)",
+      "Bash(git push * -d *)",
+      "Bash(git push *:*)",
+      "Bash(git push * main)",
+      "Bash(git push * main *)",
+      "Bash(git push * master)",
+      "Bash(git push * master *)",
+      "Bash(git push --all*)",
+      "Bash(git push * --all*)",
+      "Bash(git push --mirror*)",
+      "Bash(git push * --mirror*)",
+      "Bash(git -C * push *)",
+      "Bash(git force-push *)",
+      "Bash(docker *)",
+      "Bash(kubectl *)",
+      "Bash(rm -rf *)"
+    ],
+    "defaultMode": "acceptEdits",
+    "deny": [
+      "Read(.env)",
+      "Read(.env.*)",
+      "Read(secrets/**)",
+      "Read(**/.env)",
+      "Read(**/.env.*)",
+      "Read(**/secrets/**)",
+      "Edit(.env)",
+      "Edit(.env.*)",
+      "Edit(secrets/**)",
+      "Edit(**/.env)",
+      "Edit(**/.env.*)",
+      "Edit(**/secrets/**)"
+    ]
+  },
+  "respectGitignore": true,
+  "sandbox": {
+    "autoAllowBashIfSandboxed": true,
+    "enabled": true,
+    "network": {
+      "allowLocalBinding": true,
+      "allowUnixSockets": [
+        "{{ env.HOME }}/.gnupg/S.gpg-agent"
+      ],
+      "allowedDomains": [
+        "github.com",
+        "*.github.com",
+        "*.npmjs.org",
+        "registry.npmjs.org",
+        "rubygems.org",
+        "*.rubygems.org",
+        "pypi.org",
+        "*.pypi.org"
+      ]
+    }
+  },
+  "showTurnDuration": true,
+  "skipDangerousModePermissionPrompt": true,
+  "spinnerTipsEnabled": true,
+  "statusLine": {
+    "command": "~/.claude/statusline.sh",
+    "type": "command"
+  },
+  "terminalProgressBarEnabled": true,
+  "theme": "dark",
+  "tui": "fullscreen",
+  "voiceEnabled": true
+}
