@@ -40,7 +40,7 @@ TOML
 mkdir -p "$HOME/.config/worktrunk"
 echo "# mine" >"$HOME/.config/worktrunk/config.toml"
 mkdir -p "$HOME/.claude"
-echo '{"apiKeyHelper": "mine", "theme": "mine", "permissions": {"allow": ["Bash(mine)"]}}' >"$HOME/.claude/settings.json"
+echo '{"apiKeyHelper": "mine", "theme": "mine", "permissions": {"allow": ["Bash(mine)"]}, "sandbox": {"network": {"allowUnixSockets": ["/mine"]}}}' >"$HOME/.claude/settings.json"
 snapshot >"$test_root/original"
 
 first_run preview || fail "preview works"
@@ -64,11 +64,11 @@ for file in .claude/CLAUDE.md .codex/AGENTS.md .config/opencode/AGENTS.md; do
 done
 pass "every agent has the shared guidance"
 
-jq -e --arg home "$HOME" '
+jq -e '
   .apiKeyHelper == "mine" and .theme == "mine"
   and .model == "opus" and .permissions.defaultMode == "auto"
   and (.permissions.allow | index("Bash(git status)") != null and index("Bash(mine)") == null)
-  and .sandbox.network.allowUnixSockets == [$home + "/.gnupg/S.gpg-agent"]
+  and .sandbox.network.allowUnixSockets == []
 ' "$HOME/.claude/settings.json" >/dev/null || fail "Claude's settings are merged"
 grep -qF 'Bash(mine)' "$HOME"/.local/state/agent-stack/*/.claude/settings.json || fail "the old Claude settings are saved"
 pass "Claude's settings are merged with what was there"
