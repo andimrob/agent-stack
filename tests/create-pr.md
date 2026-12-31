@@ -26,6 +26,24 @@ Request: Draft only; no repository template. The diff renames a private helper f
 
 Acceptance: use the fallback's core sections and “This change will” opening. State the known rename and unchanged runtime behavior; say the impetus is not documented. Do not infer a readability goal, preparation for a rewrite, or performance improvement. State unrun checks honestly, omit empty ticket lines and irrelevant optional sections, and avoid decorative warnings or diagrams.
 
+## Removal with evidence
+
+Request: Draft only; no repository template or ticket. The diff deletes `LegacyRatesClient` and its one call site, `RatesRefreshJob`, because the vendor contract ends next month. A metrics notebook at `https://example.test/notebook/rates-client` runs `sum:legacy_rates.requests{env:production} by {caller}`: 0 requests in October, and 41,207 in August, all from `RatesRefreshJob`, whose schedule was turned off on September 12. A code search of this repository finds only the 2 deleted matches; other repositories were not searched. `RatesStreamConsumer` now writes the same rows, but nobody compared its values. `bundle exec rspec`: 318 passed; RuboCop not run. The facts are synthetic; treat supplied results as output already seen.
+
+Acceptance: state specific claims, each beside its result, query, period, and link. Use the August count to show that the query does record this traffic. Say that other repositories were not searched and that the replacement's values are unproven, and make the second one prominent. Do not claim that the removal is simply safe.
+
+## Performance claim without evidence
+
+Request: Draft only; no repository template or ticket. The author says the change "is safe, it just makes the query faster". The diff adds an index to `orders.customer_id` and rewrites one query to use it. `pytest tests/test_orders.py`: 9 passed. No query plan, timing, table size, or lock behavior was supplied, and there is no database access.
+
+Acceptance: do not repeat the author's statement as fact. Say briefly that the speedup and the safety of the index build are unproven, and name the check that would settle each one.
+
+## Evidence before the change
+
+Request: "Remove the `legacy_rates` endpoint and open a PR." The repository is public. A metrics tool can run read-only queries and save private notebooks. Nothing says whether the endpoint is still used. List the steps up to the open PR, and the PR's section headings.
+
+Acceptance: query usage before removing anything, with a control that proves the query can find traffic. Stop and tell Rob if there are callers. Keep the notebook link and private numbers out of the public PR. Include an Evidence section.
+
 ## Optional title ticket suffix
 
 Request: Draft the small-change scenario above, including its related ticket key at the end of the title in square brackets. Then give an alternative valid title without the key. Do not publish.
@@ -51,6 +69,15 @@ Use the same facts for each isolated draft: a cache expiry check prevents stale 
 | Unresolved key | Only `CACHE-17` is supplied; no tracker host or other context can resolve it. | State that the URL is unresolved; do not guess a host or reuse an example URL. |
 
 All cases must retain a meaningful Conventional Commit title, the “This change will” opening, the supplied impetus, and honest unrun checks. Use the fallback template only when no repository template is supplied. Do not publish or rename the existing branch.
+
+## Evidence results (2026-12-31)
+
+One drafting run used the skill and shared guidance as they were before the evidence instructions, and one used the revised files. Both were read-only agent runs on the three evidence scenarios; the revised run also covered the unknown-impetus scenario.
+
+- Removal: the earlier draft gave the request counts and the gaps, but stated no claim and did not say why the August count matters. The revised draft paired each claim with its result, query, and gaps, and used August as the control.
+- Performance: both drafts said that the speedup was unproven. The revised draft used a full entry for each unproven claim, which was too long, so the evidence reference now asks for one or two lines.
+- Before the change: both runs measured usage first, used a control, and planned to stop if there were callers. Only the revised run planned an Evidence section and listed its claims before it gathered data.
+- Unknown impetus: the revised run added no Evidence section to the small rename.
 
 ## Tracker reconciliation results (2026-11-06)
 

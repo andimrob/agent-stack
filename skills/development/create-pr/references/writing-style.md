@@ -10,7 +10,7 @@ A PR title can optionally append a real related ticket key in square brackets: `
 
 Lead the substantive description with **“This change will…”** and the concrete outcome of applying or merging the change. Follow it with the impetus: why the work is needed now, whether it fixes a bug, prepares another change, or advances a larger sequence. Use actual evidence; if the impetus is missing, say that it is not documented. These are explicit current preferences and take precedence over older examples.
 
-Always preserve the target repository's PR template and its requirements. With no repository template, use [the bundled default](../assets/default-pr-template.md). Its core sections are Summary of changes, Why, and Testing Done. Related work, Rollout and risks, and Details are conditional. The fallback sections are chosen defaults, open to later iteration.
+Always preserve the target repository's PR template and its requirements. With no repository template, use [the bundled default](../assets/default-pr-template.md). Its core sections are Summary of changes, Why, and Testing Done. Evidence, Related work, Rollout and risks, and Details are conditional. The fallback sections are chosen defaults, open to later iteration.
 
 ## Observed tendencies
 

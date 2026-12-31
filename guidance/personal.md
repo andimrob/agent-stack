@@ -16,6 +16,19 @@
 - Generated files, lockfiles, and mechanical renames can make a commit or PR large, because they are not complex to review. Keep them in their own commit.
 - Use Conventional Commits for commit messages and PR titles (for example, `fix(cache): skip expired entries`).
 
+## Evidence in Pull Requests
+
+Write each PR so that the reviewer can check that it is correct and safe, and does not have to trust you.
+
+- State the claims that the change depends on, such as "nothing calls this endpoint" or "this query is faster". Make each claim specific enough to be proved wrong.
+- Get the evidence before you ask for a review. Use the best source you can reach: production metrics, logs, a query result, a code search, a benchmark, or a before-and-after run.
+- Put the evidence next to its claim: the result, how you got it, the period or scope it covers, and a link that the reviewer can open. When the data lives in a tool such as Datadog, link a saved notebook or query.
+- Look for evidence that could prove the claim wrong. A count of zero proves nothing until you show that the same query finds real traffic.
+- Say what the evidence does not cover. If you cannot prove a claim, say so, and say what would prove it. Never present an assumption as a fact.
+- If the evidence contradicts the claim, stop and tell me before you continue.
+- Match the effort to the risk. A passing test is enough for a small change. A removal, a migration, or a change to production behavior needs more.
+- Do not put private data, internal links, or secrets in a public repository's PR.
+
 ## Branches
 
 - Name new Git branches `rob/<descriptive-change-slug>`, with the lowercase `rob/` prefix.

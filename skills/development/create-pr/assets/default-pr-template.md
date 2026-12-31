@@ -1,6 +1,6 @@
 <!-- Use only when the target repository has no PR template. Fill the core sections:
-Summary of changes, Why, and Testing Done. Include Related work, Rollout and risks,
-and Details when relevant; otherwise remove those sections. Replace every drafting
+Summary of changes, Why, and Testing Done. Include Evidence, Related work, Rollout
+and risks, and Details when relevant; otherwise remove those sections. Replace every drafting
 comment and placeholder before publishing. -->
 
 ## Summary of changes
@@ -17,6 +17,18 @@ the bug being fixed, the next change being prepared, or the step in a larger
 sequence. Distinguish this PR's outcome from future work. If the impetus is
 unknown, state that it is not documented rather than inventing a rationale.
 Link real supporting issues, designs, or code evidence when available. -->
+
+## Evidence
+
+<!-- Include when the change needs proof beyond its tests, such as a removal, a
+migration, performance work, or a change to production behavior. Give each claim
+its own entry. Remove this section when Testing Done is proof enough. -->
+
+**Claim:** <!-- One specific statement that evidence could prove wrong. -->
+
+- **Evidence:** <!-- The result itself, with a link the reviewer can open. -->
+- **How to check:** <!-- The query or command, and the period or scope. -->
+- **Not covered:** <!-- What this does not show, or "nothing known". -->
 
 ## Related work
 
