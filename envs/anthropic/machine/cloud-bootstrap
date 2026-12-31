@@ -1,0 +1,151 @@
+#!/bin/bash
+# Sets up each repo from its own mise.toml.
+#
+# Usage: cloud-bootstrap [folder ...]
+# Without folders, it sets up every repo in /home/user. A folder you name is
+# trusted, whoever owns it. Safe to rerun.
+
+# To update mise: pick a release more than 24 hours old at
+# https://github.com/jdx/mise/releases, open its SHASUMS256.txt, and copy the
+# version and the hash on the line that ends in "-linux-x64".
+MISE_VERSION="2026.12.15" # released 2026-12-21
+MISE_SHA256="4c77424757584f22625ded67881298f1a7131da2284ad60aab6b765f24c96b2d"
+
+# A repo's tasks run as root with nobody watching, so only repos of these GitHub
+# owners are set up on their own.
+TRUSTED_OWNERS="andimrob" # separate more with spaces
+
+# What a repo may set up with `mise bootstrap`. The rest, like dotfiles, system
+# files and services, belongs to a real machine and could break this shared one.
+PARTS="plugins,packages,tools"
+
+REPOS_DIR="${REPOS_DIR:-/home/user}"
+VERSION=$(cut -c1-7 /opt/cloud-setup/commit 2>/dev/null) # the commit it was installed from
+LOGS=/var/log/cloud-bootstrap
+DONE=/var/lib/cloud-bootstrap # which bootstrap tasks this disk has already run
+MISE=/usr/local/bin/mise
+PROFILE=/etc/profile.d/zz-mise.sh
+
+# setup: building the environment. session: the hook. manual: run by hand.
+mode=manual
+case "${1:-}" in --setup | --session) mode=${1#--}; shift ;; esac
+
+# A setup script over about five minutes isn't saved, and the hook gets ten.
+budget=570
+[ "$mode" = setup ] && budget=230
+
+is_pinned_mise() { [ "$(sha256sum "$1" 2>/dev/null | cut -d' ' -f1)" = "$MISE_SHA256" ]; }
+
+# GitHub and npm carry the same file, so one hash covers both.
+install_mise() {
+  is_pinned_mise "$MISE" && return
+  local tmp source url path
+  tmp=$(mktemp -d) || return 1
+  for source in \
+    "https://github.com/jdx/mise/releases/download/v$MISE_VERSION/mise-v$MISE_VERSION-linux-x64.tar.gz mise/bin/mise" \
+    "https://registry.npmjs.org/@jdxcode/mise-linux-x64/-/mise-linux-x64-$MISE_VERSION.tgz package/bin/mise"; do
+    read -r url path <<<"$source"
+    curl -fsSL --retry 2 --max-time 60 "$url" | tar -xzO "$path" >"$tmp/mise" 2>/dev/null
+    if is_pinned_mise "$tmp/mise"; then
+      install -m 755 "$tmp/mise" "$MISE"
+      rm -rf "$tmp"
+      return
+    fi
+    echo "mise $MISE_VERSION from $(cut -d/ -f3 <<<"$url") is missing or doesn't match its hash."
+  done
+  rm -rf "$tmp"
+  return 1
+}
+
+has_mise_config() {
+  local file
+  for file in mise.toml .mise.toml mise/config.toml .mise/config.toml \
+    .config/mise.toml .config/mise/config.toml .tool-versions; do
+    [ -f "$1/$file" ] && return
+  done
+  return 1
+}
+
+has_trusted_owner() {
+  local url owner
+  url=$(git config --file "$1/.git/config" remote.origin.url 2>/dev/null) || return 1
+  owner=$(sed -E 's#/+$##; s#^.*[/:]([^/:]+)/[^/]+$#\1#' <<<"$url")
+  [[ " ${TRUSTED_OWNERS,,} " == *" ${owner,,} "* ]]
+}
+
+# Runs in the repo's folder, in a shell of its own.
+set_up_repo() {
+  local done_file="$DONE/$1" parts="$PARTS" deps=false locked=()
+  # Untrusted, mise ignores the repo's settings, lockfile and tasks.
+  "$MISE" trust --yes . || return
+  [ -f mise.lock ] && locked=(--locked)
+  "$MISE" tasks ls --name-only 2>/dev/null | grep -qx deps:install && deps=true
+
+  # With a deps:install task, the bootstrap task runs once per saved disk.
+  [ "$mode" = session ] && [ "$deps" = true ] && [ -e "$done_file" ] || parts+=",task"
+  "$MISE" bootstrap --yes --only "$parts" "${locked[@]}" || return
+  touch "$done_file"
+
+  if [ "$deps" = true ] && [ "$mode" != setup ]; then "$MISE" run deps:install; fi
+}
+
+ready=0 skipped=0 failed=0 summary="" tails=""
+skip() { summary+="  skipped  $1"$'\n'; skipped=$((skipped + 1)); }
+
+bootstrap() {
+  local repo=$1 name log left started=$SECONDS status took
+  name=$(basename "$repo")
+  log="$LOGS/$name.log"
+  has_mise_config "$repo" || { skip "$name: no mise config"; return; }
+  if [ "$named" = false ] && ! has_trusted_owner "$repo"; then
+    skip "$name: its owner isn't in TRUSTED_OWNERS. To set it up anyway: cloud-bootstrap $repo"; return
+  fi
+  left=$((budget - SECONDS))
+  [ "$left" -ge 10 ] || { skip "$name: out of time, run cloud-bootstrap again"; return; }
+
+  # 9 is the lock below: a service that a task starts must not hold on to it.
+  (cd "$repo" && timeout -k 5 "$left" bash -c 'set_up_repo "$1"' _ "$name") </dev/null >"$log" 2>&1 9>&-
+  status=$?
+  took="$((SECONDS - started))s"
+  if [ "$status" -eq 0 ]; then
+    summary+="  ready    $name ($took)"$'\n'; ready=$((ready + 1)); return
+  fi
+  [ "$status" -ge 124 ] && status="$status, likely out of time"
+  summary+="  FAILED   $name ($took): exit $status, full log in $log"$'\n'; failed=$((failed + 1))
+  tails+="--- end of $log"$'\n'"$(tail -n 15 "$log")"$'\n'
+}
+export -f set_up_repo
+export mode PARTS DONE MISE
+
+exec 9>/tmp/cloud-bootstrap.lock
+flock -w 300 9
+
+mkdir -p "$LOGS" "$DONE"
+
+# The hook's way to put mise's tools on PATH in every command Claude runs.
+[ -n "${CLAUDE_ENV_FILE:-}" ] && echo ". $PROFILE" >>"$CLAUDE_ENV_FILE"
+# shellcheck source=/dev/null
+. "$PROFILE"
+
+if ! install_mise; then
+  echo "cloud-bootstrap $VERSION: could not install mise, so no repo was set up. Run cloud-bootstrap to retry."
+  [ "$mode" = manual ] && exit 1
+  exit 0
+fi
+
+named=false
+if [ $# -gt 0 ]; then
+  named=true
+  for dir in "$@"; do bootstrap "$(realpath "$dir")"; done
+else
+  for dir in "$REPOS_DIR"/*/; do
+    [ -e "$dir.git" ] && bootstrap "${dir%/}"
+  done
+fi
+"$MISE" reshim >/dev/null 2>&1
+
+echo "cloud-bootstrap $VERSION: $ready ready, $skipped skipped, $failed failed, ${SECONDS}s"
+printf '%s' "$summary" "$tails"
+
+# Claude reads what a hook prints only if the hook exits 0.
+[ "$mode" != manual ] || [ "$failed" -eq 0 ]

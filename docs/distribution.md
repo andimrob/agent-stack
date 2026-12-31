@@ -10,18 +10,18 @@ Keep authoring skills under `skills/<category>/<skill-name>/`. No per-agent copi
 
 ## Install on a machine
 
-Install all current skills for Claude Code and Codex together:
+Install all current skills for Claude Code, Codex, and OpenCode together:
 
 ```bash
 npx --yes skills@1.7.6 add andimrob/agent-stack --global \
-  --skill '*' --agent claude-code codex --full-depth
+  --skill '*' --agent claude-code codex opencode --full-depth
 ```
 
 To include Cursor and Gemini CLI in the same operation:
 
 ```bash
 npx --yes skills@1.7.6 add andimrob/agent-stack --global \
-  --skill '*' --agent claude-code codex cursor gemini-cli --full-depth
+  --skill '*' --agent claude-code codex opencode cursor gemini-cli --full-depth
 ```
 
 The first `--yes` permits npx to download the pinned installer. Installer confirmation is separate: review its destination/overwrite summary before continuing. Some coding-agent sessions are detected and run non-interactively; use a normal terminal when you want interactive confirmation. Check for an existing same-named skill first, since installation can replace it. Use explicit agent names rather than `--all`, which targets every supported agent.
@@ -33,23 +33,28 @@ For the tested CLI, default global locations are:
 | Agent | Skill location |
 | --- | --- |
 | Codex | `~/.agents/skills/<name>/` (canonical copy) |
+| OpenCode | `~/.agents/skills/<name>/` (reads the canonical copy; no separate link) |
 | Claude Code | `~/.claude/skills/<name>/` (link to the canonical copy) |
 | Cursor | `~/.cursor/skills/<name>/` (link) |
 | Gemini CLI | `~/.gemini/skills/<name>/` (link) |
 
 Custom harness configuration can change these destinations; inspect the installer summary. See the [supported-agent table](https://github.com/vercel-labs/skills/blob/main/docs/agents.md).
 
-For a single project, run the same command from that project's directory and omit `--global`. In the tested version, Codex, Cursor, and Gemini CLI use the project's `.agents/skills/`; Claude Code gets `.claude/skills/` links. Project installs record provenance in `skills-lock.json`.
+OpenCode also reads `~/.claude/skills/` and its own `~/.config/opencode/skills/` for compatibility, so it finds each skill through both the canonical copy and the Claude link. Both resolve to the same directory and the same ID; per [OpenCode's skill docs](https://opencode.ai/docs/skills), the later source wins, so each skill should still appear once.
+
+For a single project, run the same command from that project's directory and omit `--global`. In the tested version, Codex, OpenCode, Cursor, and Gemini CLI use the project's `.agents/skills/`; Claude Code gets `.claude/skills/` links. Project installs record provenance in `skills-lock.json`.
 
 ## Use and verify
 
 ```bash
-npx --yes skills@1.7.6 list --global --agent claude-code codex
+npx --yes skills@1.7.6 list --global --agent claude-code codex opencode
 ```
 
-Start a new harness session if the skill is not visible. Invoke `/create-pr` in Claude Code or `$create-pr` in Codex, or ask naturally for a PR draft. Installation makes the instructions available; the harness still needs the tools and repository access the task requires.
+In version 1.7.6 this list labels global skills with Claude Code only. Codex and OpenCode read the same `~/.agents/skills/` copies, so a skill listed there is available to them too.
 
-For another coding agent, add its identifier from the supported-agent table to `--agent`. Availability of the same files does not guarantee identical model behavior. The automated check verifies discovery and complete installation for the four named targets, not live model execution in every application.
+Start a new harness session if the skill is not visible. Invoke `/create-pr` in Claude Code, `$create-pr` in Codex, or `@create-pr` in OpenCode, or ask naturally for a PR draft. Installation makes the instructions available; the harness still needs the tools and repository access the task requires.
+
+For another coding agent, add its identifier from the supported-agent table to `--agent`. Availability of the same files does not guarantee identical model behavior. The automated check verifies discovery and complete installation for the five named project targets, plus a global install for Claude Code, Codex, and OpenCode in a temporary home directory. It does not verify live model execution in every application.
 
 ## Publish changes and get updates
 
@@ -60,7 +65,7 @@ For another coding agent, add its identifier from the supported-agent table to `
 Use the same `add` command with explicit `--agent` names for updates too. In version 1.7.6, `skills update` chooses agents from the current session or detected installations rather than preserving the original agent selection. Repeating `add` preserves your intended targets and also picks up newly added skills. A renamed or removed skill may leave an old installation: remove that name explicitly after checking whether other agents still use it.
 
 ```bash
-npx --yes skills@1.7.6 remove create-pr --global --agent claude-code codex
+npx --yes skills@1.7.6 remove create-pr --global --agent claude-code codex opencode
 ```
 
 To try an unpublished checkout, run `add /absolute/path/to/agent-stack` instead of `add andimrob/agent-stack`. For a fixed release, use a GitHub tree URL at a tag or commit, for example `https://github.com/andimrob/agent-stack/tree/<tag-or-commit>`. A fixed revision stays fixed until you select a newer source. No release tag is required for the `main` workflow.
@@ -73,6 +78,6 @@ For this repository's current coding-agent scope, the GitHub plus skills-CLI rou
 
 ## Automated verification
 
-`bash tests/distribution.sh` installs the pinned CLI and a copy of this repository's skills into temporary directories. It also adds a synthetic, more deeply nested life skill, then verifies every skill directory, every supporting file, the shared Claude link, and the project lock file. It never installs into user skill directories. GitHub Actions runs the same check on PRs and pushes to `main`.
+`bash tests/distribution.sh` installs the pinned CLI and a copy of this repository's skills into temporary directories. It also adds a synthetic, more deeply nested life skill, then verifies every skill directory, every supporting file, the shared Claude link, and the project lock file. It repeats the global install for Claude Code, Codex, and OpenCode with `HOME` pointed at a temporary directory and checks that each tool can find every skill. It never installs into user skill directories. GitHub Actions runs the same check on PRs and pushes to `main`.
 
 Requirements: Bash, Node.js 22.20.0+, npm, Python 3, and network access to npm. Run `shellcheck tests/distribution.sh` for the shell linter. The test disables installer telemetry. It exercises the actual installer; it does not start paid model sessions or claim end-to-end harness behavior.

@@ -1,0 +1,11 @@
+# mise's settings for the whole machine. Installed as /etc/mise/config.toml.
+
+[settings]
+# Skip tool releases less than a day old, against supply chain attacks.
+minimum_release_age = "24h"
+
+# In a repo that isn't trusted, use the machine's own tools instead of failing.
+shims.untrusted_config = "skip"
+
+# Report a Ruby with no ready-made build instead of compiling it for minutes.
+ruby.compile = false

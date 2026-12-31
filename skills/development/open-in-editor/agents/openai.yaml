@@ -1,0 +1,4 @@
+interface:
+  display_name: "Open in Editor"
+  short_description: "Open this session's worktree and a file in VS Code"
+  default_prompt: "Use $open-in-editor to open the current worktree in VS Code."

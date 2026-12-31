@@ -1,0 +1,5 @@
+[settings]
+minimum_release_age = "24h"
+
+[tools]
+shellcheck = "0.12.0"
