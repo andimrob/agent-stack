@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+  cat <<'USAGE'
+Set up this machine's coding agents from agent-stack.
+
+  agent-stack preview   show what apply would change
+  agent-stack apply     put everything in place
+  agent-stack update    get the latest version, then apply it
+  agent-stack undo      remove what apply put in place
+
+apply and update stop if one of their files already exists and isn't theirs. Add
+--replace to save the old file and take its place. Other options go to
+`mise bootstrap`, for example --skip tools.
+USAGE
+}
+
+script=${BASH_SOURCE[0]}
+while [[ -L $script ]]; do
+  target=$(readlink "$script")
+  [[ $target == /* ]] || target=$(dirname "$script")/$target
+  script=$target
+done
+repo_root=$(cd "$(dirname "$script")/../.." && pwd)
+
+command -v mise >/dev/null || {
+  echo "agent-stack needs mise: https://mise.jdx.dev/installing-mise.html" >&2
+  exit 1
+}
+
+agents_only() {
+  MISE_CONFIG_DIR=$repo_root/machine/no-global-config mise --cd "$repo_root" --env agents "$@"
+}
+
+trust() {
+  mise trust --quiet "$repo_root/mise.toml"
+  mise trust --quiet "$repo_root/mise.agents.toml"
+}
+
+command=${1:-}
+options=("${@:2}")
+options=("${options[@]/#--replace/--force-dotfiles}")
+
+case $command in
+  preview)
+    trust
+    agents_only bootstrap --dry-run --force-dotfiles ${options[@]+"${options[@]}"}
+    agents_only dotfiles diff
+    ;;
+  apply)
+    trust
+    agents_only bootstrap --yes ${options[@]+"${options[@]}"}
+    ;;
+  update)
+    git -C "$repo_root" pull --ff-only
+    exec "$script" apply "${@:2}"
+    ;;
+  undo)
+    trust
+    agents_only bootstrap unapply agents --yes
+    ;;
+  -h | --help | help) usage ;;
+  *)
+    usage >&2
+    exit 2
+    ;;
+esac

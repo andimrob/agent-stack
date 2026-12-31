@@ -1,0 +1,35 @@
+name: Machine setup
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  MISE_VERSION: 2026.12.22
+  MISE_SHA256: 6fccfeffe5fc872215209080c227cd2fd7705eb6d586fec0b4508f8fe06ce0ed
+  GITHUB_TOKEN: ${{ github.token }}
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install mise
+        run: |
+          mkdir -p ~/bin
+          curl -sSfL -o ~/bin/mise "https://github.com/jdx/mise/releases/download/v$MISE_VERSION/mise-v$MISE_VERSION-linux-x64"
+          echo "$MISE_SHA256  $HOME/bin/mise" | sha256sum --check
+          chmod +x ~/bin/mise
+          echo "$HOME/bin" >>"$GITHUB_PATH"
+      - name: Lint the scripts
+        run: shellcheck machine/bin/agent-stack tests/machine-setup.sh
+      - name: Apply to a disposable home folder
+        run: bash tests/machine-setup.sh

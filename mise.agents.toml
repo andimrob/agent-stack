@@ -1,0 +1,6 @@
+[vars]
+home = "{{ config_root }}/machine/home"
+
+[dotfiles]
+"~/.config/worktrunk/config.toml" = "{{ vars.home }}/.config/worktrunk/config.toml"
+"~/.local/bin/agent-stack" = "{{ config_root }}/machine/bin/agent-stack"
