@@ -56,6 +56,11 @@ first_run apply --force-dotfiles ${apply_options[@]+"${apply_options[@]}"} || fa
 grep -rqx "# mine" "$HOME/.local/state/mise/dotfiles-backups" || fail "the replaced file is saved"
 pass "apply --force-dotfiles saves the old file and takes its place"
 
+for file in .claude/CLAUDE.md .codex/AGENTS.md .config/opencode/AGENTS.md; do
+  [ "$HOME/$file" -ef "$checkout/guidance/personal.md" ] || fail "$file is the shared guidance"
+done
+pass "every agent has the shared guidance"
+
 snapshot >"$test_root/applied"
 task apply ${apply_options[@]+"${apply_options[@]}"} || fail "the installed task works"
 snapshot | diff "$test_root/applied" - || fail "applying again changes nothing"

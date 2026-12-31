@@ -2,6 +2,10 @@
 
 The skills, settings and tools that every coding agent I use should have. Skills for my own everyday life are in a private repo. Previously named `agent-dev-stack`.
 
+## Personal guidance
+
+[`guidance/personal.md`](guidance/personal.md) holds my preferences for every coding agent. The [machine setup](machine/README.md) links it into place for Claude Code, Codex and OpenCode. Project rules stay in each project's `AGENTS.md`.
+
 ## Skills
 
 - [`skills/development/create-pr`](skills/development/create-pr/SKILL.md): prepare, create, or update a pull request in my writing style, with consistent formatting and accurate validation notes.
