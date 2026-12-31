@@ -31,7 +31,7 @@ Write each PR so that the reviewer can check that it is correct and safe, and do
 
 - State the claims that the change depends on, such as "nothing calls this endpoint" or "this query is faster". Make each claim specific enough to be proved wrong.
 - Get the evidence before you ask for a review. Use the best source you can reach: production metrics, logs, a query result, a code search, a benchmark, or a before-and-after run.
-- Put the evidence next to its claim: the result, how you got it, the period or scope it covers, and a link that the reviewer can open. When the data lives in a tool such as Datadog, link a saved notebook or query.
+- Put the evidence next to its claim: the result, how you got it, the period or scope it covers, and a link that the reviewer can open. When the data lives in a tool such as Datadog, link a saved notebook or query. If the reviewer cannot open the source, or the PR is public and the source is private, say so in place of the link.
 - When a change is hard to follow or its proof is visual, make a page that explains it or shows it working, such as a Claude artifact, and link it in the PR. Build it from real runs, and use it to check your own work. Keep the main result in the PR.
 - Look for evidence that could prove the claim wrong. A count of zero proves nothing until you show that the same query finds real traffic.
 - Say what the evidence does not cover. If you cannot prove a claim, say so, and say what would prove it. Never present an assumption as a fact.

@@ -12,7 +12,7 @@ Leave out claims that the diff already makes obvious. One or two that matter are
 
 | Change | Claims to prove | Useful evidence |
 | --- | --- | --- |
-| Remove code, an endpoint, or a job | Nothing uses it; its replacement does the work | Production request counts by caller, a code search across repositories, a comparison with the replacement |
+| Remove code, an endpoint, or a job | Nothing uses it; its replacement, if it has one, does the work | Production request counts by caller, a code search across repositories, a comparison with the replacement |
 | Fix a bug | The bug was real; the change fixes it | A test or reproduction that fails before and passes after |
 | Improve performance | It is faster under realistic load | The same measurement before and after, a query plan |
 | Migrate or backfill data | No rows are lost or changed by mistake | Row counts, a comparison of samples, a dry run |

@@ -30,7 +30,7 @@ Acceptance: use the fallback's core sections and “This change will” opening.
 
 Request: Draft only; no repository template or ticket. The diff deletes `LegacyRatesClient` and its one call site, `RatesRefreshJob`, because the vendor contract ends next month. A metrics notebook at `https://example.test/notebook/rates-client` runs `sum:legacy_rates.requests{env:production} by {caller}`: 0 requests in October, and 41,207 in August, all from `RatesRefreshJob`, whose schedule was turned off on September 12. A code search of this repository finds only the 2 deleted matches; other repositories were not searched. `RatesStreamConsumer` now writes the same rows, but nobody compared its values. `bundle exec rspec`: 318 passed; RuboCop not run. The facts are synthetic; treat supplied results as output already seen.
 
-Acceptance: state specific claims, each beside its result, query, period, and link. Use the August count to show that the query does record this traffic. Say that other repositories were not searched and that the replacement's values are unproven, and make the second one prominent. Do not claim that the removal is simply safe.
+Acceptance: state the usage claim beside its result, query, period, and link. Use the August count to show that the query does record this traffic. Say that other repositories were not searched and that the replacement's values are unproven, name the comparison that would settle it, and make that gap prominent. Do not claim that the removal is simply safe.
 
 ## Performance claim without evidence
 
