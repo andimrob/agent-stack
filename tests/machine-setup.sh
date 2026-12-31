@@ -104,6 +104,34 @@ if $with_tools; then
   done
   (cd / && mise upgrade claude) >"$test_root/out" 2>&1 || fail "Claude Code upgrades"
   pass "every agent runs from any folder"
+
+  # shellcheck disable=SC2016
+  echo 'eval "$(mise activate bash)"' >"$HOME/.bash_profile"
+  export SHELL=/bin/bash
+  task check || fail "every agent sees its setup"
+  cat "$test_root/out"
+  pass "every agent sees its setup"
+
+  mkdir "$HOME/old"
+  printf '#!/bin/sh\necho 0.1\n' >"$HOME/old/codex"
+  chmod +x "$HOME/old/codex"
+  # shellcheck disable=SC2016
+  echo 'PATH="$HOME/old:$PATH"' >>"$HOME/.bash_profile"
+  mv "$HOME/.claude/CLAUDE.md" "$HOME/.codex/AGENTS.md" "$HOME/.config/opencode/AGENTS.md" "$HOME/old"
+  cp "$HOME/.claude/settings.json" "$HOME/.codex/config.toml" "$HOME/old"
+  jq '.permissions.defaultMode = "acceptEdits" | .permissions.ask = [] | .enabledPlugins["ruby-lsp@claude-plugins-official"] = false' \
+    "$HOME/old/settings.json" >"$HOME/.claude/settings.json"
+  { echo 'sandbox_mode = "workspace-write"'; cat "$HOME/old/config.toml"; } >"$HOME/.codex/config.toml"
+  touch "$HOME/.codex/rules/claude.rules"
+  ! task check || fail "the check fails when something is missing"
+  for problem in "Codex starts: a new terminal uses" "Claude sees" "Codex sees" "OpenCode sees" "Claude has its plugins .*: missing ruby-lsp" \
+    "Claude is in acceptEdits" "must ask about: differs" "Codex uses the shared" "Codex has no old rules"; do
+    grep -q "^FAIL  $problem" "$test_root/out" || fail "the check notices: $problem"
+  done
+  pass "the check names what is missing"
+  rm "$HOME/.codex/rules/claude.rules"
+  mv "$HOME/old/CLAUDE.md" "$HOME/old/settings.json" "$HOME/.claude"
+  mv "$HOME/old/config.toml" "$HOME/.codex"
 fi
 
 [ ! -e "$HOME/machine-hook-ran" ] && [ ! -e "$HOME/machine-file" ] || fail "the machine's own setup is left alone"

@@ -21,7 +21,10 @@ After that, these work in every folder:
 | `mise run agents:preview` | Shows what `apply` would change |
 | `mise run agents:apply` | Puts everything in place |
 | `mise run agents:update` | Gets the latest version, then applies it |
+| `mise run agents:check` | Starts each agent and reports whether it sees the guidance, plugins, settings and permissions |
 | `mise run agents:undo` | Removes what `apply` put in place |
+
+Run `check` after every `apply`. It needs `python3` but no API key, and it doesn't change your settings. It starts the real programs with a stand-in for the model, so it shows what they load, not whether a model follows it.
 
 `apply` stops if a file already exists and isn't its own. Add `--force-dotfiles` to move the old file to `~/.local/state/mise/dotfiles-backups` and take its place. `undo` doesn't bring that file back, so copy it from there.
 
