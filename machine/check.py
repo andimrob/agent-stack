@@ -200,7 +200,7 @@ def codex_settings(home=None):
         server.stdin.write("".join(json.dumps(ask) + "\n" for ask in asks))
         server.stdin.flush()
         answers = (json.loads(line) for line in server.stdout)
-        config = next((answer["result"]["config"] for answer in answers if answer.get("id") == 2), {})
+        config = next((answer.get("result", {}).get("config", {}) for answer in answers if answer.get("id") == 2), {})
     finally:
         timer.cancel()
         server.kill()
@@ -275,9 +275,11 @@ def main():
         run(["git", "init", "-q"], cwd=folder / "project")
         (folder / "project/.env").write_text("fake-secret\n")
         check_tools()
-        check_claude(folder)
-        check_codex(folder)
-        check_opencode(folder)
+        for name, check in (("Claude", check_claude), ("Codex", check_codex), ("OpenCode", check_opencode)):
+            try:
+                check(folder)
+            except (OSError, ValueError, LookupError, TypeError, AttributeError) as error:
+                report(False, f"{name} answers as expected", repr(error))
     print(f"\n{failures} of the checks failed." if failures else "\nEverything is in place.")
     raise SystemExit(bool(failures))
 
