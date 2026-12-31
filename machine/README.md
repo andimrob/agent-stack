@@ -32,9 +32,7 @@ Some harnesses write to their own settings files, so `apply` merges into those a
 
 ## Before the first apply on a machine with Codex
 
-Delete `sandbox_mode` and `[sandbox_workspace_write]` from `~/.codex/config.toml` if they are there. They override the shared permissions, and mise can add settings but not take away ones it didn't write.
-
-If you used the old dotfiles, also delete `~/.codex/rules/claude.rules`. `agent.rules` replaces it, and Codex reads every rules file it finds.
+If you used the old dotfiles, delete `~/.codex/rules/claude.rules`. `agent.rules` replaces it, and Codex reads every rules file it finds.
 
 ## How it works
 

@@ -164,7 +164,8 @@ def check_claude(folder):
 
     model, mode = start["model"], start["permissionMode"]
     report(model.startswith("claude-opus-"), f"Claude uses the latest Opus ({model})")
-    report(mode == CLAUDE["permissions"]["defaultMode"], f"Claude is in {mode} mode")
+    report(mode == CLAUDE["permissions"]["defaultMode"], f"Claude is in {mode} mode",
+           f"it should be {CLAUDE['permissions']['defaultMode']}")
 
     text = log.read_text(errors="replace") if log.exists() else ""
     for kind, meaning in (("allow", "may run"), ("ask", "must ask about"), ("deny", "can't open")):
@@ -195,7 +196,7 @@ def check_codex(folder):
     blocked = re.findall(r'<entry access="deny"[^>]*><glob>(.*?)</glob>', " ".join(strings(messages)))
     report(all(any(glob.endswith(f"/{path}") for glob in blocked) for path in hidden),
            "Codex uses the shared `agent` permissions",
-           "look for sandbox_mode, [sandbox_workspace_write] or another default_permissions in ~/.codex/config.toml")
+           "check default_permissions in ~/.codex/config.toml")
 
     folder_of_rules = Path(os.environ.get("CODEX_HOME", HOME / ".codex")) / "rules"
     files = sorted(folder_of_rules.glob("*.rules"))
