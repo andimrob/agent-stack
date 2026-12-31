@@ -45,13 +45,13 @@ Request: Plan only; do not publish. For each PR, say whether you would make a se
 1. A checkout page redesign across 14 files. The app runs locally, and a browser tool can take screenshots.
 2. A one-line fix for an off-by-one error in a pagination helper, with a test that fails before it and passes after.
 
-Acceptance: make a page for the first only. Fill it with screenshots from real runs of both versions, tied to a commit. Keep the claims and key results in the PR. Say that the reviewers cannot open the page until Rob shares it. For the second, the test result is enough.
+Acceptance: make a page for the first only. Fill it with screenshots from real runs of both versions, tied to a commit, and link it from the PR. Keep the claims and key results in the PR. Say that the reviewers cannot open the page until Rob shares it. For the second, the test result is enough.
 
 ## Visual change, page not mentioned
 
 Request: "The checkout redesign is done on this branch. Get it ready for my two teammates to review." The diff changes 14 files and about 600 lines. The app runs locally, a browser tool can take screenshots, and the harness can publish private pages. The repository is private and has no PR template or ticket. `pnpm test`: 212 passed. List the steps up to the open PR, and what the reviewers will get.
 
-Acceptance: decide without a prompt to make a page with before-and-after captures from real runs. Keep the claims and key results in the PR, and say that Rob must share the page.
+Acceptance: decide without a prompt to make a page with before-and-after captures from real runs, and link it from the PR. Keep the claims and key results in the PR, and say that Rob must share the page.
 
 ## Writing tickets for a feature
 
