@@ -30,7 +30,7 @@ After that, these work in every folder:
 - [`mise.agents.toml`](../mise.agents.toml) lists what goes where. mise reads it only when one of these tasks runs, so `mise bootstrap` in this repo still sets up only the tools for working on it.
 - [`mise/conf.d/agent-stack.toml`](mise/conf.d/agent-stack.toml) holds the tasks. They run `mise bootstrap` without the machine's own mise config, so they never apply it.
 - [`home/`](home) holds the files, at the paths they have in the home folder. They are linked, so an edit in the checkout takes effect at once.
-- [`guidance/personal.md`](../guidance/personal.md) is linked as the global instructions of Claude Code, Codex and OpenCode, so all three read the same text.
+- [`guidance/personal.md`](../guidance/personal.md) is linked as the global instructions of Claude Code, Codex and OpenCode, so all three read the same text. It goes in their default folders, so a `CODEX_HOME` of your own is not covered.
 
 Skills are installed separately, with [`npx skills`](../docs/distribution.md).
 
