@@ -13,17 +13,14 @@ GIT_CONFIG_COUNT = "1"
 GIT_CONFIG_KEY_0 = "commit.gpgsign"
 GIT_CONFIG_VALUE_0 = "false"
 
+# "agent" is our name for these permissions. The other names are Codex's.
 [permissions.agent]
-description = "The permissions every agent gets from agent-stack."
 extends = ":workspace"
 
 [permissions.agent.filesystem]
 {% if os() != "macos" %}glob_scan_max_depth = 16{% endif %}
 
 [permissions.agent.filesystem.":workspace_roots"]
-".env" = "deny"
-".env.*" = "deny"
-"secrets/**" = "deny"
 "**/.env" = "deny"
 "**/.env.*" = "deny"
 "**/secrets/**" = "deny"
@@ -33,11 +30,7 @@ enabled = true
 allow_local_binding = true
 
 [permissions.agent.network.domains]
-"github.com" = "allow"
-"*.github.com" = "allow"
-"registry.npmjs.org" = "allow"
+"**.github.com" = "allow"
 "*.npmjs.org" = "allow"
-"rubygems.org" = "allow"
-"*.rubygems.org" = "allow"
-"pypi.org" = "allow"
-"*.pypi.org" = "allow"
+"**.rubygems.org" = "allow"
+"**.pypi.org" = "allow"
