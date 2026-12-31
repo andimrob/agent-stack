@@ -44,7 +44,7 @@ TOML
 mkdir -p "$HOME/.config/worktrunk"
 echo "# mine" >"$HOME/.config/worktrunk/config.toml"
 mkdir -p "$HOME/.claude"
-echo '{"apiKeyHelper": "mine", "permissions": {"allow": ["Bash(mine)"]}}' >"$HOME/.claude/settings.json"
+echo '{"apiKeyHelper": "mine", "theme": "mine", "permissions": {"allow": ["Bash(mine)"]}}' >"$HOME/.claude/settings.json"
 mkdir -p "$HOME/.codex"
 printf '%s\n' '# mine' 'model = "mine"' '[features]' 'multi_agent = true' >"$HOME/.codex/config.toml"
 snapshot >"$test_root/original"
@@ -72,14 +72,11 @@ done
 pass "every agent has the shared guidance"
 
 jq -e --arg home "$HOME" '
-  .apiKeyHelper == "mine"
+  .apiKeyHelper == "mine" and .theme == "mine"
   and .permissions.defaultMode == "acceptEdits"
   and (.permissions.allow | index("Bash(git status)") != null and index("Bash(mine)") == null)
   and .sandbox.network.allowUnixSockets == [$home + "/.gnupg/S.gpg-agent"]
 ' "$HOME/.claude/settings.json" >/dev/null || fail "Claude's settings are merged"
-for hook in $(jq -r '.statusLine.command, .hooks[][].hooks[].command | split(" ")[0]' "$HOME/.claude/settings.json" | sort -u); do
-  [ -x "${hook/#@(\$HOME|\~)/$HOME}" ] || fail "$hook is in place"
-done
 grep -rqF 'Bash(mine)' "$HOME/.local/state/agent-stack" || fail "the old Claude settings are saved"
 pass "Claude's settings are merged with what was there"
 

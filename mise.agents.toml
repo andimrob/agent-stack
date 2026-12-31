@@ -9,8 +9,6 @@
 "~/.codex/AGENTS.md" = "{{ config_root }}/guidance/personal.md"
 "~/.config/opencode/AGENTS.md" = "{{ config_root }}/guidance/personal.md"
 
-"~/.claude/statusline.sh" = "{{ config_root }}/machine/home/.claude/statusline.sh"
-"~/.claude/tmux-state.sh" = "{{ config_root }}/machine/home/.claude/tmux-state.sh"
 "~/.claude/settings.json/agent-stack" = { source = "{{ config_root }}/machine/home/.claude/settings.json", merge = true, prune = true, template = "tera", permissions = "0600" }
 
 "~/.codex/config.toml/agent-stack" = { source = "{{ config_root }}/machine/home/.codex/config.toml", merge = true, prune = true, template = "tera", permissions = "0600" }

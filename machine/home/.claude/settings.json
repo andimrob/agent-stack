@@ -1,6 +1,5 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
-  "agentPushNotifEnabled": true,
   "autoUpdatesChannel": "latest",
   "cleanupPeriodDays": 60,
   "effortLevel": "xhigh",
@@ -26,83 +25,6 @@
         "source": "github"
       }
     }
-  },
-  "hooks": {
-    "Notification": [
-      {
-        "hooks": [
-          {
-            "command": "$HOME/.claude/tmux-state.sh blocked",
-            "type": "command"
-          }
-        ],
-        "matcher": "permission_prompt|agent_needs_input|elicitation_dialog|elicitation_url_dialog"
-      },
-      {
-        "hooks": [
-          {
-            "command": "$HOME/.claude/tmux-state.sh idle",
-            "type": "command"
-          }
-        ],
-        "matcher": "idle_prompt|agent_completed"
-      }
-    ],
-    "PostToolUse": [
-      {
-        "hooks": [
-          {
-            "command": "$HOME/.claude/tmux-state.sh busy",
-            "type": "command"
-          }
-        ],
-        "matcher": ""
-      }
-    ],
-    "PreToolUse": [
-      {
-        "hooks": [
-          {
-            "command": "$HOME/.claude/tmux-state.sh blocked",
-            "type": "command"
-          }
-        ],
-        "matcher": "AskUserQuestion|ExitPlanMode"
-      }
-    ],
-    "SessionEnd": [
-      {
-        "hooks": [
-          {
-            "command": "$HOME/.claude/tmux-state.sh off",
-            "type": "command"
-          }
-        ],
-        "matcher": ""
-      }
-    ],
-    "Stop": [
-      {
-        "hooks": [
-          {
-            "command": "$HOME/.claude/tmux-state.sh idle",
-            "type": "command"
-          }
-        ],
-        "matcher": ""
-      }
-    ],
-    "UserPromptSubmit": [
-      {
-        "hooks": [
-          {
-            "command": "$HOME/.claude/tmux-state.sh busy",
-            "type": "command"
-          }
-        ],
-        "matcher": ""
-      }
-    ]
   },
   "model": "claude-opus-4-8[1m]",
   "outputStyle": "Concise",
@@ -189,15 +111,5 @@
       ]
     }
   },
-  "showTurnDuration": true,
-  "skipDangerousModePermissionPrompt": true,
-  "spinnerTipsEnabled": true,
-  "statusLine": {
-    "command": "~/.claude/statusline.sh",
-    "type": "command"
-  },
-  "terminalProgressBarEnabled": true,
-  "theme": "dark",
-  "tui": "fullscreen",
-  "voiceEnabled": true
+  "skipDangerousModePermissionPrompt": true
 }
