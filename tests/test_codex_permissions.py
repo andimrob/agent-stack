@@ -19,7 +19,7 @@ CLAUDE_ONLY = {
     "Bash(git push *+*)",
     "Bash(git push * --delete*)",
     "Bash(git push * -d *)",
-    "Bash(git push *:*)",
+    "Bash(git push *:**)",
     "Bash(git push * main)",
     "Bash(git push * main *)",
     "Bash(git push * master)",
