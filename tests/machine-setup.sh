@@ -135,11 +135,15 @@ if $with_tools; then
   task apply || fail "apply repairs the setup"
 fi
 
-[ ! -e "$HOME/machine-hook-ran" ] && [ ! -e "$HOME/machine-file" ] || fail "the machine's own setup is left alone"
+for file in machine-hook-ran machine-file; do
+  [ ! -e "$HOME/$file" ] || fail "the machine's own setup is left alone"
+done
 pass "the machine's own mise setup is left alone"
 
 cp "$HOME/.claude/settings.json" "$test_root/merged.json"
 task undo || fail "undo works"
-[ ! -e "$HOME/.config/worktrunk/config.toml" ] && [ ! -e "$HOME/.config/mise/conf.d/agent-stack.toml" ] || fail "undo removes what apply added"
+for file in .config/worktrunk/config.toml .config/mise/conf.d/agent-stack.toml; do
+  [ ! -e "$HOME/$file" ] || fail "undo removes what apply added"
+done
 cmp -s "$test_root/merged.json" "$HOME/.claude/settings.json" || fail "undo leaves Claude's settings as they are"
 pass "undo removes what apply added"
