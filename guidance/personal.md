@@ -7,13 +7,22 @@
 - Do not invent a ticket or tracker host, or require a new ticket for every PR. If only a key is known and its URL cannot be resolved, state that limitation.
 - Use `/task <full Jira ticket URL>` only when the repository's instructions require it. There is no global `/task` requirement.
 
+## Tickets
+
+- Make each ticket one atomic piece of work that a person can review in one sitting. This applies in every tracker.
+- Describe the result and why it matters, and say how the reviewer can tell that it is done. Leave out steps that the code will show.
+- If a ticket needs "and" to describe it, or its change would be too large to review, split it. Put the parts under a parent ticket and record which part blocks which.
+- Do not split so far that a ticket has no value or cannot be checked on its own.
+
 ## Commits and Pull Requests
 
 - Make each commit one complete, digestible step toward the branch's goal. A reviewer must be able to read it in one sitting and state what it does in one sentence.
 - Keep each commit buildable and its tests passing. Do not mix a refactor, a behavior change, and formatting in one commit.
-- Keep each PR to one reviewable change. When the work has several parts, split it into a stack of small PRs, each based on the one before it.
-- Before you commit or open a PR, check its size. If a reviewer cannot take in the diff quickly, split it.
-- Generated files, lockfiles, and mechanical renames can make a commit or PR large, because they are not complex to review. Keep them in their own commit.
+- Keep each PR small enough to review in one sitting. When the work is larger, split it into a stack of small PRs, each based on the one before it.
+- A PR may complete several related tickets. Then give each ticket its own commits, and do not mix two tickets in one commit.
+- In the PR description, link each ticket, and next to it link the commits that complete it. The reviewer can then open a ticket and check its commits against it.
+- Before you commit or open a PR, check its size. If a reviewer cannot take in the diff quickly, split it. More than about 1,500 changed lines, without generated files, is always too large.
+- Only generated files, lockfiles, and mechanical renames can make a commit or PR larger than that, because they are not complex to review. Keep them in their own commit.
 - Use Conventional Commits for commit messages and PR titles (for example, `fix(cache): skip expired entries`).
 
 ## Evidence in Pull Requests

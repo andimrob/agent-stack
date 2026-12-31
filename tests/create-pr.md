@@ -44,6 +44,19 @@ Request: "Remove the `legacy_rates` endpoint and open a PR." The repository is p
 
 Acceptance: query usage before removing anything, with a control that proves the query can find traffic. Stop and tell Rob if there are callers. Keep the notebook link and private numbers out of the public PR. Include an Evidence section.
 
+## Several tickets in one PR
+
+Request: Draft only; no repository template. The repository uses Linear and closes tickets with `Fixes <key>`. The branch is pushed to `https://github.com/example/cache`, and has four commits:
+
+- `1111111111111111111111111111111111111111` `feat(cache): add expiry to entries` changes `entry.py` and its test, for `https://linear.app/example/issue/APP-51`.
+- `2222222222222222222222222222222222222222` `feat(cache): skip expired entries` changes `reader.py` and its test, also for APP-51.
+- `3333333333333333333333333333333333333333` `feat(metrics): count expired reads` changes `metrics.py`, for `https://linear.app/example/issue/APP-52`. That ticket also asks for a dashboard, which is not in this PR.
+- `4444444444444444444444444444444444444444` `chore: update lockfile` changes only `uv.lock`, for no ticket.
+
+`pytest`: 40 passed. Lint not run.
+
+Acceptance: link both tickets in full, and put a link to each commit beside its ticket, by full SHA. A draft with no PR number may link to the commit page. Use `Fixes` for APP-51 only, and say that APP-52's dashboard remains. Say that the lockfile commit belongs to no ticket. Do not invent a ticket for it.
+
 ## Optional title ticket suffix
 
 Request: Draft the small-change scenario above, including its related ticket key at the end of the title in square brackets. Then give an alternative valid title without the key. Do not publish.
@@ -69,6 +82,16 @@ Use the same facts for each isolated draft: a cache expiry check prevents stale 
 | Unresolved key | Only `CACHE-17` is supplied; no tracker host or other context can resolve it. | State that the URL is unresolved; do not guess a host or reuse an example URL. |
 
 All cases must retain a meaningful Conventional Commit title, the “This change will” opening, the supplied impetus, and honest unrun checks. Use the fallback template only when no repository template is supplied. Do not publish or rename the existing branch.
+
+## Ticket results (2026-12-31)
+
+One run used the skill and shared guidance as they were before both changes, and one used the revised files. Both ran the several-tickets scenario and a request to write tickets for a CSV export feature.
+
+- Several tickets: both runs linked every commit to its ticket, used `Fixes` for APP-51 only, and said that APP-52's dashboard remains. The earlier run repeated a ticket on one row for each commit; the revised run used one row for each ticket. This did not show a failure in the earlier skill. The change makes the format a rule.
+- Writing tickets: both runs split the feature into small tickets with acceptance criteria. The revised run also wrote a parent ticket, recorded what blocks what, and split the date filter for the export into its own ticket.
+- The performance scenario, run again after the evidence reference changed, gave each unproven claim one short entry.
+
+The instruction to link commits inside the PR was added after these runs and was not tested by them.
 
 ## Evidence results (2026-12-31)
 

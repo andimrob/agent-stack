@@ -37,7 +37,11 @@ tracker format; use descriptive Markdown links when no special format is require
 Use /task <full Jira URL> only when repository instructions require it. Add known
 prerequisite/follow-up PR or design links. Flag unresolved URLs without guessing.
 Do not invent tickets or require ticket creation. Remove this section if there is
-no related work. -->
+no related work.
+For more than one ticket, use this table, with a full link to each ticket and commit.
+| Ticket | What it delivers | Commits |
+| --- | --- | --- |
+-->
 
 ## Testing Done
 
