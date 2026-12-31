@@ -14,7 +14,7 @@ MISE_ENV = "agents"
 [tasks."agents:preview"]
 extends = "agents"
 description = "Show what agents:apply would change"
-run = ["mise --cd $AGENT_STACK bootstrap --dry-run --force-dotfiles", "mise --cd $AGENT_STACK dotfiles diff"]
+run = ['mise --cd "$AGENT_STACK" bootstrap --dry-run --force-dotfiles', 'mise --cd "$AGENT_STACK" dotfiles diff']
 
 # mise saves the files it replaces, but not the ones it merges settings into.
 [tasks."agents:save"]
@@ -31,15 +31,15 @@ done
 extends = "agents"
 depends = ["agents:save"]
 description = "Put the coding agent setup in place"
-run = "mise bootstrap --from https://github.com/andimrob/agent-stack.git --from-dir $AGENT_STACK --yes"
+run = 'mise bootstrap --from https://github.com/andimrob/agent-stack.git --from-dir "$AGENT_STACK" --yes'
 
 [tasks."agents:update"]
 extends = "agents"
 depends = ["agents:save"]
 description = "Get the latest coding agent setup and apply it"
-run = "mise bootstrap --from https://github.com/andimrob/agent-stack.git --from-dir $AGENT_STACK --update --yes"
+run = 'mise bootstrap --from https://github.com/andimrob/agent-stack.git --from-dir "$AGENT_STACK" --update --yes'
 
 [tasks."agents:undo"]
 extends = "agents"
 description = "Remove what agents:apply put in place"
-run = "mise --cd $AGENT_STACK bootstrap unapply agents --yes"
+run = 'mise --cd "$AGENT_STACK" bootstrap unapply agents --yes'
