@@ -4,7 +4,7 @@ Everything a machine needs for my coding agents. It works beside any other setup
 
 ## Set it up
 
-It needs Git, jq and [mise](https://mise.jdx.dev/installing-mise.html) 2026.12.22 or later.
+It needs Git and [mise](https://mise.jdx.dev/installing-mise.html) 2026.12.22 or later.
 
 ```bash
 git clone https://github.com/andimrob/agent-stack ~/.local/share/agent-stack
@@ -38,6 +38,8 @@ Delete `sandbox_mode` and `[sandbox_workspace_write]` from `~/.codex/config.toml
 - [`home/`](home) holds the files, at the paths they have in the home folder. They are linked, so an edit in the checkout takes effect at once.
 - Codex has its own copy of the permissions in Claude's settings, because it can express only part of them. A test compares the two, so a change to one without the other fails.
 - [`guidance/personal.md`](../guidance/personal.md) is linked as the global instructions of Claude Code, Codex and OpenCode, so all three read the same text. It goes in their default folders, so a `CODEX_HOME` of your own is not covered.
+
+Only what an agent needs belongs here: something it would miss when nobody is watching. Shell aliases, the status line, themes and notifications are for a person, so they belong in the machine's own setup. `apply` leaves them alone.
 
 Skills are installed separately, with [`npx skills`](../docs/distribution.md).
 
