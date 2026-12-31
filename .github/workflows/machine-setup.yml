@@ -11,25 +11,42 @@ permissions:
 
 env:
   MISE_VERSION: 2026.12.22
-  MISE_SHA256: 6fccfeffe5fc872215209080c227cd2fd7705eb6d586fec0b4508f8fe06ce0ed
   GITHUB_TOKEN: ${{ github.token }}
 
 jobs:
   apply:
-    runs-on: ubuntu-latest
+    name: apply (${{ matrix.mise }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-latest
+            mise: linux-x64
+            sha256: 6fccfeffe5fc872215209080c227cd2fd7705eb6d586fec0b4508f8fe06ce0ed
+          - runner: ubuntu-24.04-arm
+            mise: linux-arm64
+            sha256: bd96a50b5d339bd5e95792fb179036ac97fcd42ae2dbe751ca84bfd8a614aa41
+          - runner: macos-latest
+            mise: macos-arm64
+            sha256: 5c0511fd41caaf74e774a1dc87d6058ea179b0e1002a361902c54a3d9acec7d1
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
       - name: Install mise
+        env:
+          MISE_BUILD: ${{ matrix.mise }}
+          MISE_SHA256: ${{ matrix.sha256 }}
         run: |
           mkdir -p ~/bin
-          curl -sSfL -o ~/bin/mise "https://github.com/jdx/mise/releases/download/v$MISE_VERSION/mise-v$MISE_VERSION-linux-x64"
-          echo "$MISE_SHA256  $HOME/bin/mise" | sha256sum --check
+          curl -sSfL -o ~/bin/mise "https://github.com/jdx/mise/releases/download/v$MISE_VERSION/mise-v$MISE_VERSION-$MISE_BUILD"
+          echo "$MISE_SHA256  $HOME/bin/mise" | shasum -a 256 --check
           chmod +x ~/bin/mise
           echo "$HOME/bin" >>"$GITHUB_PATH"
       - name: Lint the scripts
+        if: runner.os == 'Linux'
         run: shellcheck tests/machine-setup.sh
       - name: Apply to a disposable home folder
         run: bash tests/machine-setup.sh
