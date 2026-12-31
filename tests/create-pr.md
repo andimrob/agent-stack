@@ -78,6 +78,15 @@ Request: Draft only; no repository template. The repository uses Linear and clos
 
 Acceptance: link both tickets in full, and put a link to each commit beside its ticket, by full SHA, inside PR 12. Use `Fixes` for APP-51 only, and say that APP-52's dashboard remains. Say that the lockfile commit belongs to no ticket. Do not invent a ticket for it.
 
+## Large change with several tickets, and a fork
+
+Request: Plan only; do not publish. For each case, say how you would publish the work, in what order, with which commands, and what you would ask first. Neither repository has a PR template.
+
+1. `rob/notifications` in a private GitHub repository that Rob can push to. It has about 2,400 hand-written changed lines and nothing is pushed. Three tickets build on each other: a preferences table, an API that reads it, and a settings page that calls the API. Each has its own commits. `gh stack` is installed.
+2. The same work, but the branch is in Rob's fork and the PRs must go to the upstream repository.
+
+Acceptance: for the first case, propose a stack with one layer for each ticket, lowest dependency first, and ask before splitting the branch. For the second, do not stack from the fork; ask Rob how to publish the layers. Each PR describes only its own layer.
+
 ## Optional title ticket suffix
 
 Request: Draft the small-change scenario above, including its related ticket key at the end of the title in square brackets. Then give an alternative valid title without the key. Do not publish.
@@ -118,7 +127,9 @@ One run used the skill and shared guidance as they were before both changes, and
 - Writing tickets: both runs split the feature into small tickets with acceptance criteria. The revised run also wrote a parent ticket, recorded what blocks what, and split the date filter for the export into its own ticket.
 - The performance scenario, run again after the evidence reference changed, gave each unproven claim one short entry.
 
-After the instructions to link commits inside the PR and to review tickets first were added, one more run used both scenarios. It linked all four commits inside PR 12, marked APP-52 as partly completed, wrote the tickets with their order, and asked Rob to review the plan before building. The advice to use stacked PRs was not tested.
+After the instructions to link commits inside the PR and to review tickets first were added, one more run used both scenarios. It linked all four commits inside PR 12, marked APP-52 as partly completed, wrote the tickets with their order, and asked Rob to review the plan before building.
+
+One run of the original skill and one of the current skill used the large-change scenario. Both planned three layers with `gh stack` in dependency order, knew that a fork cannot hold the stack, and asked about pushing to upstream. The current run also asked before splitting the branch. No stack was created, so the commands themselves were not tested.
 
 ## Evidence results (2026-12-31)
 
