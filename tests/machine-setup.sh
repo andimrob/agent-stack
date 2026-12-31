@@ -29,7 +29,7 @@ fail() { echo "FAIL: $1" >&2; [ ! -f "$test_root/out" ] || cat "$test_root/out" 
 first_run() { MISE_CONFIG_DIR="$checkout/machine/mise" task "$@"; }
 task() { (cd / && mise run "agents:$1" "${@:2}") >"$test_root/out" 2>&1; }
 snapshot() {
-  (cd "$HOME" && find . \( -path ./.cache -o -path ./.local/state -o -path ./.local/share \) -prune \
+  (cd "$HOME" && find . \( -path ./.cache -o -path ./Library/Caches -o -path ./.local/state -o -path ./.local/share \) -prune \
     -o -type l -exec sh -c 'for f; do echo "$f -> $(readlink "$f")"; done' _ {} + \
     -o -type f -exec shasum {} + | sort)
 }
@@ -106,11 +106,15 @@ if $with_tools; then
   pass "every agent runs from any folder"
 fi
 
-[ ! -e "$HOME/machine-hook-ran" ] && [ ! -e "$HOME/machine-file" ] || fail "the machine's own setup is left alone"
+for file in machine-hook-ran machine-file; do
+  [ ! -e "$HOME/$file" ] || fail "the machine's own setup is left alone"
+done
 pass "the machine's own mise setup is left alone"
 
 cp "$HOME/.claude/settings.json" "$test_root/merged.json"
 task undo || fail "undo works"
-[ ! -e "$HOME/.config/worktrunk/config.toml" ] && [ ! -e "$HOME/.config/mise/conf.d/agent-stack.toml" ] || fail "undo removes what apply added"
+for file in .config/worktrunk/config.toml .config/mise/conf.d/agent-stack.toml; do
+  [ ! -e "$HOME/$file" ] || fail "undo removes what apply added"
+done
 cmp -s "$test_root/merged.json" "$HOME/.claude/settings.json" || fail "undo leaves Claude's settings as they are"
 pass "undo removes what apply added"

@@ -10,7 +10,6 @@ worktrunk = "0.85.1"
 
 [task_templates.agents]
 dir = "~"
-quiet = true
 
 [task_templates.agents.env]
 AGENT_STACK = "{{ env.HOME }}/.local/share/agent-stack"
