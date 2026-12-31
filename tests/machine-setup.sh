@@ -70,7 +70,7 @@ jq -e '
   .apiKeyHelper == "mine" and .theme == "mine"
   and .model == "opus" and .permissions.defaultMode == "auto"
   and (.permissions.allow | index("Bash(git status)") != null and index("Bash(mine)") == null)
-  and .sandbox.network.allowUnixSockets == []
+  and .sandbox.failIfUnavailable and .sandbox.network.allowUnixSockets == []
 ' "$HOME/.claude/settings.json" >/dev/null || fail "Claude's settings are merged"
 grep -qF 'Bash(mine)' "$HOME"/.local/state/agent-stack/*/.claude/settings.json || fail "the old Claude settings are saved"
 pass "Claude's settings are merged with what was there"
