@@ -28,9 +28,9 @@ run = ['mise --cd "$AGENT_STACK" bootstrap --dry-run --force-dotfiles', 'mise --
 extends = "agents"
 description = "Copy the agents' settings files before they change"
 run = """
-saved=~/.local/state/agent-stack/$(date +%Y%m%d-%H%M%S)
+saved=~/.local/state/agent-stack/$(date +%Y%m%d-%H%M%S)-$$
 for file in .claude/settings.json .codex/config.toml; do
-  [ ! -f "$file" ] || { mkdir -p "$saved/${file%/*}" && cp -p "$file" "$saved/$file"; }
+  [ ! -f "$file" ] || { mkdir -p "$saved/${file%/*}" && cp -p "$file" "$saved/$file"; } || exit 1
 done
 """
 
