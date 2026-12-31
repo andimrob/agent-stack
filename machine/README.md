@@ -8,24 +8,27 @@ It needs Git and [mise](https://mise.jdx.dev/installing-mise.html) 2026.12.22 or
 
 ```bash
 git clone https://github.com/andimrob/agent-stack ~/.local/share/agent-stack
-~/.local/share/agent-stack/machine/bin/agent-stack preview
-~/.local/share/agent-stack/machine/bin/agent-stack apply
+export MISE_CONFIG_DIR=~/.local/share/agent-stack/machine/mise
+mise run agents:preview
+mise run agents:apply
+unset MISE_CONFIG_DIR
 ```
 
-After that, `agent-stack` is a command of its own, in `~/.local/bin`:
+After that, these work in every folder:
 
 | Command | What it does |
 | --- | --- |
-| `agent-stack preview` | Shows what `apply` would change |
-| `agent-stack apply` | Puts everything in place |
-| `agent-stack update` | Gets the latest version, then applies it |
-| `agent-stack undo` | Removes what `apply` put in place |
+| `mise run agents:preview` | Shows what `apply` would change |
+| `mise run agents:apply` | Puts everything in place |
+| `mise run agents:update` | Gets the latest version, then applies it |
+| `mise run agents:undo` | Removes what `apply` put in place |
 
-`apply` stops if a file already exists and isn't its own. `apply --replace` moves the old file to `~/.local/state/mise/dotfiles-backups` and takes its place. `undo` doesn't bring that file back, so copy it from there.
+`apply` stops if a file already exists and isn't its own. Add `--force-dotfiles` to move the old file to `~/.local/state/mise/dotfiles-backups` and take its place. `undo` doesn't bring that file back, so copy it from there.
 
 ## How it works
 
-- [`mise.agents.toml`](../mise.agents.toml) lists what goes where. mise reads it only when `agent-stack` asks for it, so `mise bootstrap` in this repo still sets up only the tools for working on it.
+- [`mise.agents.toml`](../mise.agents.toml) lists what goes where. mise reads it only when one of these tasks runs, so `mise bootstrap` in this repo still sets up only the tools for working on it.
+- [`mise/conf.d/agent-stack.toml`](mise/conf.d/agent-stack.toml) holds the tasks. They run `mise bootstrap` without the machine's own mise config, so they never apply it.
 - [`home/`](home) holds the files, at the paths they have in the home folder. They are linked, so an edit in the checkout takes effect at once.
 
 Skills are installed separately, with [`npx skills`](../docs/distribution.md).

@@ -78,6 +78,6 @@ For this repository's current coding-agent scope, the GitHub plus skills-CLI rou
 
 ## Automated verification
 
-`bash tests/distribution.sh` installs the pinned CLI and a copy of this repository's skills into temporary directories. It also adds a synthetic, more deeply nested life skill, then verifies every skill directory, every supporting file, the shared Claude link, and the project lock file. It repeats the global install for Claude Code, Codex, and OpenCode with `HOME` pointed at a temporary directory and checks that each tool can find every skill. It never installs into user skill directories. GitHub Actions runs the same check on PRs and pushes to `main`.
+`bash tests/distribution.sh` installs the pinned CLI and a copy of this repository's skills into temporary directories. It also adds a synthetic, more deeply nested example skill, then verifies every skill directory, every supporting file, the shared Claude link, and the project lock file. It repeats the global install for Claude Code, Codex, and OpenCode with `HOME` pointed at a temporary directory and checks that each tool can find every skill. It never installs into user skill directories. GitHub Actions runs the same check on PRs and pushes to `main`.
 
 Requirements: Bash, Node.js 22.20.0+, npm, Python 3, and network access to npm. Run `shellcheck tests/distribution.sh` for the shell linter. The test disables installer telemetry. It exercises the actual installer; it does not start paid model sessions or claim end-to-end harness behavior.

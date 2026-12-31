@@ -30,6 +30,6 @@ jobs:
           chmod +x ~/bin/mise
           echo "$HOME/bin" >>"$GITHUB_PATH"
       - name: Lint the scripts
-        run: shellcheck machine/bin/agent-stack tests/machine-setup.sh
+        run: shellcheck tests/machine-setup.sh
       - name: Apply to a disposable home folder
         run: bash tests/machine-setup.sh

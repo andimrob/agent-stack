@@ -1,0 +1,32 @@
+# Linked into ~/.config/mise/conf.d, so these tasks work in every folder.
+# MISE_CONFIG_DIR keeps them from applying the machine's own mise setup.
+
+[task_templates.agents]
+dir = "~"
+quiet = true
+
+[task_templates.agents.env]
+AGENT_STACK = "{{ env.HOME }}/.local/share/agent-stack"
+MISE_CONFIG_DIR = "{{ env.HOME }}/.local/share/agent-stack/machine/mise"
+MISE_TRUSTED_CONFIG_PATHS = "{{ env.HOME }}/.local/share/agent-stack"
+MISE_ENV = "agents"
+
+[tasks."agents:preview"]
+extends = "agents"
+description = "Show what agents:apply would change"
+run = ["mise --cd $AGENT_STACK bootstrap --dry-run --force-dotfiles", "mise --cd $AGENT_STACK dotfiles diff"]
+
+[tasks."agents:apply"]
+extends = "agents"
+description = "Put the coding agent setup in place"
+run = "mise bootstrap --from https://github.com/andimrob/agent-stack.git --from-dir $AGENT_STACK --yes"
+
+[tasks."agents:update"]
+extends = "agents"
+description = "Get the latest coding agent setup and apply it"
+run = "mise bootstrap --from https://github.com/andimrob/agent-stack.git --from-dir $AGENT_STACK --update --yes"
+
+[tasks."agents:undo"]
+extends = "agents"
+description = "Remove what agents:apply put in place"
+run = "mise --cd $AGENT_STACK bootstrap unapply agents --yes"
