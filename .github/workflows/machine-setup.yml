@@ -20,7 +20,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - runner: ubuntu-latest
+          - runner: ubuntu-24.04
             mise: linux-x64
             sha256: 6fccfeffe5fc872215209080c227cd2fd7705eb6d586fec0b4508f8fe06ce0ed
           - runner: ubuntu-24.04-arm

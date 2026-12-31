@@ -4,7 +4,7 @@ Everything a machine needs for my coding agents. It works beside any other setup
 
 ## Set it up
 
-It needs Git and [mise](https://mise.jdx.dev/installing-mise.html) 2026.12.22 or later. On Linux, also install the tools Claude Code's sandbox uses, because it refuses to start without them: `sudo apt-get install bubblewrap socat`.
+It needs Git and [mise](https://mise.jdx.dev/installing-mise.html) 2026.12.22 or later. On Linux, also install the tools Claude Code's sandbox uses, because it refuses to start without them: `sudo apt-get install bubblewrap socat`. Ubuntu also stops the sandbox through AppArmor until you allow it.
 
 ```bash
 git clone https://github.com/andimrob/agent-stack ~/.local/share/agent-stack

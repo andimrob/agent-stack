@@ -118,7 +118,7 @@ if $with_tools; then
   chmod +x "$HOME/old/codex"
   # shellcheck disable=SC2016
   echo 'PATH="$HOME/old:$PATH"' >>"$HOME/.bash_profile"
-  mv "$HOME/.claude/CLAUDE.md" "$HOME/.codex/AGENTS.md" "$HOME/.config/opencode/AGENTS.md" "$HOME/old"
+  rm "$HOME/.claude/CLAUDE.md" "$HOME/.codex/AGENTS.md" "$HOME/.config/opencode/AGENTS.md"
   cp "$HOME/.claude/settings.json" "$HOME/.codex/config.toml" "$HOME/old"
   jq '.permissions.defaultMode = "acceptEdits" | .permissions.ask = [] | .enabledPlugins["ruby-lsp@claude-plugins-official"] = false' \
     "$HOME/old/settings.json" >"$HOME/.claude/settings.json"
@@ -131,8 +131,8 @@ if $with_tools; then
   done
   pass "the check names what is missing"
   rm "$HOME/.codex/rules/claude.rules"
-  mv "$HOME/old/CLAUDE.md" "$HOME/old/settings.json" "$HOME/.claude"
-  mv "$HOME/old/config.toml" "$HOME/.codex"
+  cp "$HOME/old/config.toml" "$HOME/.codex"
+  task apply || fail "apply repairs the setup"
 fi
 
 [ ! -e "$HOME/machine-hook-ran" ] && [ ! -e "$HOME/machine-file" ] || fail "the machine's own setup is left alone"
