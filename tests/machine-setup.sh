@@ -1,0 +1,74 @@
+#!/usr/bin/env bash
+# Apply the agent setup to a disposable home folder. Options are passed to every
+# apply, for example --skip tools to run without downloading anything. The test adds
+# --force-dotfiles itself.
+set -euo pipefail
+trap 'echo "FAIL: line $LINENO" >&2' ERR
+
+repo_root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+apply_options=("$@")
+test_root=$(cd "$(mktemp -d)" && pwd -P)
+trap 'rm -rf "$test_root"' EXIT
+
+unset "${!MISE_@}" "${!XDG_@}"
+export HOME="$test_root/home"
+checkout="$HOME/.local/share/agent-stack"
+mkdir -p "$checkout" "$HOME/.config/mise"
+git -C "$repo_root" ls-files -z --cached --others --exclude-standard --deduplicate |
+  (cd "$repo_root" && tar --null --files-from=- --create) | tar -xC "$checkout"
+git -C "$checkout" init -q
+git -C "$checkout" remote add origin https://github.com/andimrob/agent-stack.git
+
+pass() { echo "PASS: $1"; }
+fail() { echo "FAIL: $1" >&2; [ ! -f "$test_root/out" ] || cat "$test_root/out" >&2; exit 1; }
+first_run() { MISE_CONFIG_DIR="$checkout/machine/mise" task "$@"; }
+task() { (cd / && mise run "agents:$1" "${@:2}") >"$test_root/out" 2>&1; }
+snapshot() {
+  (cd "$HOME" && find . \( -path ./.cache -o -path ./.local/state -o -path ./.local/share \) -prune \
+    -o -type l -exec sh -c 'for f; do echo "$f -> $(readlink "$f")"; done' _ {} + \
+    -o -type f -exec shasum {} + | sort)
+}
+
+cat >"$HOME/.config/mise/config.toml" <<'TOML'
+[bootstrap.hooks]
+final = "touch ~/machine-hook-ran"
+
+[dotfiles]
+"~/machine-file" = { content = "from the machine setup" }
+TOML
+mkdir -p "$HOME/.config/worktrunk"
+echo "# mine" >"$HOME/.config/worktrunk/config.toml"
+snapshot >"$test_root/original"
+
+first_run preview || fail "preview works"
+grep -q 'config/worktrunk/config.toml' "$test_root/out" || fail "preview lists the files it would replace"
+snapshot | diff "$test_root/original" - || fail "preview changes nothing"
+pass "preview shows the changes and makes none"
+
+if first_run apply ${apply_options[@]+"${apply_options[@]}"}; then
+  fail "apply stops at a file that isn't its own"
+fi
+grep -qx "# mine" "$HOME/.config/worktrunk/config.toml" || fail "the existing file is untouched"
+pass "apply stops at a file that isn't its own"
+
+first_run apply --force-dotfiles ${apply_options[@]+"${apply_options[@]}"} || fail "apply works"
+[ "$HOME/.config/worktrunk/config.toml" -ef "$checkout/machine/home/.config/worktrunk/config.toml" ] || fail "worktrunk's config is in place"
+grep -rqx "# mine" "$HOME/.local/state/mise/dotfiles-backups" || fail "the replaced file is saved"
+pass "apply --force-dotfiles saves the old file and takes its place"
+
+for file in .claude/CLAUDE.md .codex/AGENTS.md .config/opencode/AGENTS.md; do
+  [ "$HOME/$file" -ef "$checkout/guidance/personal.md" ] || fail "$file is the shared guidance"
+done
+pass "every agent has the shared guidance"
+
+snapshot >"$test_root/applied"
+task apply ${apply_options[@]+"${apply_options[@]}"} || fail "the installed task works"
+snapshot | diff "$test_root/applied" - || fail "applying again changes nothing"
+pass "applying again changes nothing"
+
+[ ! -e "$HOME/machine-hook-ran" ] && [ ! -e "$HOME/machine-file" ] || fail "the machine's own setup is left alone"
+pass "the machine's own mise setup is left alone"
+
+task undo || fail "undo works"
+[ ! -e "$HOME/.config/worktrunk/config.toml" ] && [ ! -e "$HOME/.config/mise/conf.d/agent-stack.toml" ] || fail "undo removes what apply added"
+pass "undo removes what apply added"

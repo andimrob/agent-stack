@@ -14,7 +14,7 @@ mkdir -p "$test_root/source" "$test_root/project"
 cp -R "$repo_root/skills" "$test_root/source/skills"
 
 # A future skill in another category must be included without an explicit list.
-fixture="$test_root/source/skills/life/travel/distribution-fixture"
+fixture="$test_root/source/skills/example/travel/distribution-fixture"
 mkdir -p "$fixture/assets"
 cat > "$fixture/SKILL.md" <<'EOF'
 ---
