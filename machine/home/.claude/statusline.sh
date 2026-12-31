@@ -53,7 +53,7 @@ WORKTREE=""
 if [ -n "$DIR" ] && git -C "$DIR" rev-parse --git-dir &>/dev/null; then
   BRANCH=$(git -C "$DIR" branch --show-current 2>/dev/null)
   TOPLEVEL=$(git -C "$DIR" rev-parse --show-toplevel 2>/dev/null)
-  MAIN_TREE=$(git -C "$DIR" worktree list --porcelain 2>/dev/null | awk '/^worktree /{print $2; exit}')
+  MAIN_TREE=$(git -C "$DIR" worktree list --porcelain 2>/dev/null | sed -n '1s/^worktree //p')
   [ -n "$MAIN_TREE" ] && [ "$MAIN_TREE" != "$TOPLEVEL" ] && WORKTREE=$(basename "$TOPLEVEL")
 fi
 
