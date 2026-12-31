@@ -30,64 +30,79 @@
   "outputStyle": "Concise",
   "permissions": {
     "allow": [
-      "Bash(npm run *)",
-      "Bash(yarn run *)",
-      "Bash(pnpm run *)",
-      "Bash(rubocop *)",
-      "Bash(prettier *)",
+      "Bash(bundle install *)",
+
       "Bash(eslint *)",
-      "Bash(git status)",
+
+      "Bash(git branch *)",
       "Bash(git diff *)",
       "Bash(git log *)",
-      "Bash(git branch *)",
-      "Bash(npm install *)",
-      "Bash(pnpm install *)",
-      "Bash(yarn install *)",
-      "Bash(bundle install *)",
-      "Bash(pytest *)",
-      "Bash(rspec *)",
+      "Bash(git status)",
+
       "Bash(jest *)",
-      "Bash(vitest *)"
+
+      "Bash(npm install *)",
+      "Bash(npm run *)",
+
+      "Bash(pnpm install *)",
+      "Bash(pnpm run *)",
+
+      "Bash(prettier *)",
+
+      "Bash(pytest *)",
+
+      "Bash(rspec *)",
+
+      "Bash(rubocop *)",
+
+      "Bash(vitest *)",
+
+      "Bash(yarn install *)",
+      "Bash(yarn run *)"
     ],
     "ask": [
-      "Bash(git push --force*)",
-      "Bash(git push * --force*)",
-      "Bash(git push -f*)",
-      "Bash(git push * -f*)",
-      "Bash(git push *+*)",
-      "Bash(git push --delete*)",
-      "Bash(git push * --delete*)",
-      "Bash(git push -d *)",
-      "Bash(git push * -d *)",
-      "Bash(git push *:*)",
-      "Bash(git push * main)",
-      "Bash(git push * main *)",
-      "Bash(git push * master)",
-      "Bash(git push * master *)",
-      "Bash(git push --all*)",
-      "Bash(git push * --all*)",
-      "Bash(git push --mirror*)",
-      "Bash(git push * --mirror*)",
+      "Bash(docker *)",
+
       "Bash(git -C * push *)",
       "Bash(git force-push *)",
-      "Bash(docker *)",
+      "Bash(git push * --all*)",
+      "Bash(git push * --delete*)",
+      "Bash(git push * --force*)",
+      "Bash(git push * --mirror*)",
+      "Bash(git push * -d *)",
+      "Bash(git push * -f*)",
+      "Bash(git push * main *)",
+      "Bash(git push * main)",
+      "Bash(git push * master *)",
+      "Bash(git push * master)",
+      "Bash(git push *+*)",
+      "Bash(git push *:*)",
+      "Bash(git push --all*)",
+      "Bash(git push --delete*)",
+      "Bash(git push --force*)",
+      "Bash(git push --mirror*)",
+      "Bash(git push -d *)",
+      "Bash(git push -f*)",
+
       "Bash(kubectl *)",
+
       "Bash(rm -rf *)"
     ],
     "defaultMode": "auto",
     "deny": [
-      "Read(.env)",
-      "Read(.env.*)",
-      "Read(secrets/**)",
-      "Read(**/.env)",
-      "Read(**/.env.*)",
-      "Read(**/secrets/**)",
+      "Edit(**/.env)",
+      "Edit(**/.env.*)",
+      "Edit(**/secrets/**)",
       "Edit(.env)",
       "Edit(.env.*)",
       "Edit(secrets/**)",
-      "Edit(**/.env)",
-      "Edit(**/.env.*)",
-      "Edit(**/secrets/**)"
+
+      "Read(**/.env)",
+      "Read(**/.env.*)",
+      "Read(**/secrets/**)",
+      "Read(.env)",
+      "Read(.env.*)",
+      "Read(secrets/**)"
     ]
   },
   "respectGitignore": true,
@@ -98,14 +113,14 @@
       "allowLocalBinding": true,
       "allowUnixSockets": [],
       "allowedDomains": [
-        "github.com",
         "*.github.com",
+        "github.com",
         "*.npmjs.org",
         "registry.npmjs.org",
-        "rubygems.org",
-        "*.rubygems.org",
+        "*.pypi.org",
         "pypi.org",
-        "*.pypi.org"
+        "*.rubygems.org",
+        "rubygems.org"
       ]
     }
   },
