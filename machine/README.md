@@ -33,7 +33,7 @@ Delete `sandbox_mode` and `[sandbox_workspace_write]` from `~/.codex/config.toml
 
 ## Shell and tmux
 
-- zsh needs to read `~/.config/zsh/*.zsh`, after mise is on. That loads the worktrunk and Claude shortcuts. `anthropic-key` loads the API key from 1Password into one shell.
+- zsh needs to read `~/.config/zsh/*.zsh`, after mise is on. That loads the worktrunk and Claude shortcuts. `plans` also needs [glow](https://github.com/charmbracelet/glow). `anthropic-key` loads the API key from 1Password into one shell.
 - tmux needs `source-file -q ~/.config/tmux/agents.conf`, and `#{E:@claude_dot}` in the window format, to show Claude's state.
 - Git reads one global ignore file and can't include another, so the lines for agents' files stay in the machine's own.
 
