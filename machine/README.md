@@ -25,11 +25,13 @@ After that, these work in every folder:
 
 `apply` stops if a file already exists and isn't its own. Add `--force-dotfiles` to move the old file to `~/.local/state/mise/dotfiles-backups` and take its place. `undo` doesn't bring that file back, so copy it from there.
 
-Claude Code and Codex write to their own settings files, so `apply` merges into those and leaves other settings alone. Lists are replaced whole: a command you allowed by hand on one machine is dropped at the next `apply`, so add it here instead. Every `apply` first copies both files to `~/.local/state/agent-stack`. `undo` leaves the merged settings in place. To go back completely, copy both files back from the oldest folder there.
+Claude Code and Codex write to their own settings files, so `apply` merges into those and leaves other settings alone. Lists are replaced whole: a command you allowed by hand on one machine is dropped at the next `apply`, so add it here instead. Every `apply` first copies the ones that exist to `~/.local/state/agent-stack`. `undo` leaves the merged settings in place. To go back completely, copy them back from the oldest folder there.
 
 ## Before the first apply on a machine with Codex
 
 Delete `sandbox_mode` and `[sandbox_workspace_write]` from `~/.codex/config.toml` if they are there. They override the shared permissions, and mise can add settings but not take away ones it didn't write.
+
+If you used the old dotfiles, also delete `~/.codex/rules/claude.rules`. `agent-stack.rules` replaces it, and Codex reads every rules file it finds.
 
 ## How it works
 
