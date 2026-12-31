@@ -8,6 +8,8 @@ trap 'echo "FAIL: line $LINENO" >&2' ERR
 
 repo_root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 apply_options=("$@")
+with_tools=true
+[[ " $* " != *" tools "* ]] || with_tools=false
 test_root=$(cd "$(mktemp -d)" && pwd -P)
 trap 'rm -rf "$test_root"' EXIT
 
@@ -17,6 +19,8 @@ checkout="$HOME/.local/share/agent-stack"
 mkdir -p "$checkout" "$HOME/.config/mise"
 git -C "$repo_root" ls-files -z --cached --others --exclude-standard --deduplicate |
   (cd "$repo_root" && tar --null --files-from=- --create) | tar -xC "$checkout"
+config="$checkout/machine/mise/conf.d/agent-stack.toml"
+$with_tools || { sed '/^\[tools\]/,/^$/d' "$config" >"$test_root/config" && cp "$test_root/config" "$config"; }
 git -C "$checkout" init -q
 git -C "$checkout" remote add origin https://github.com/andimrob/agent-stack.git
 
@@ -45,9 +49,10 @@ mkdir -p "$HOME/.codex"
 printf '%s\n' '# mine' 'model = "mine"' '[features]' 'multi_agent = true' >"$HOME/.codex/config.toml"
 snapshot >"$test_root/original"
 
-first_run preview || fail "preview works"
+MISE_TASK_RUN_AUTO_INSTALL=false first_run preview || fail "preview works"
 grep -q 'config/worktrunk/config.toml' "$test_root/out" || fail "preview lists the files it would replace"
 snapshot | diff "$test_root/original" - || fail "preview changes nothing"
+[ -z "$(ls "$HOME/.local/share/mise/installs" 2>/dev/null)" ] || fail "preview installs nothing"
 pass "preview shows the changes and makes none"
 
 if first_run apply ${apply_options[@]+"${apply_options[@]}"}; then
@@ -92,6 +97,14 @@ snapshot >"$test_root/applied"
 task apply ${apply_options[@]+"${apply_options[@]}"} || fail "the installed task works"
 snapshot | diff "$test_root/applied" - || fail "applying again changes nothing"
 pass "applying again changes nothing"
+
+if $with_tools; then
+  for tool in claude codex opencode pi wt; do
+    (cd / && mise exec -- "$tool" --version) >"$test_root/out" 2>&1 || fail "$tool runs"
+  done
+  (cd / && mise upgrade claude) >"$test_root/out" 2>&1 || fail "Claude Code upgrades"
+  pass "every agent runs from any folder"
+fi
 
 [ ! -e "$HOME/machine-hook-ran" ] && [ ! -e "$HOME/machine-file" ] || fail "the machine's own setup is left alone"
 pass "the machine's own mise setup is left alone"

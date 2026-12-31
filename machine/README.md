@@ -9,7 +9,7 @@ It needs Git and [mise](https://mise.jdx.dev/installing-mise.html) 2026.12.22 or
 ```bash
 git clone https://github.com/andimrob/agent-stack ~/.local/share/agent-stack
 export MISE_CONFIG_DIR=~/.local/share/agent-stack/machine/mise
-mise run agents:preview
+mise run --skip-tools agents:preview
 mise run agents:apply
 unset MISE_CONFIG_DIR
 ```
@@ -25,7 +25,7 @@ After that, these work in every folder:
 
 `apply` stops if a file already exists and isn't its own. Add `--force-dotfiles` to move the old file to `~/.local/state/mise/dotfiles-backups` and take its place. `undo` doesn't bring that file back, so copy it from there.
 
-Some harnesses write to their own settings files, so `apply` merges into those and leaves other settings alone. Lists are replaced whole: a command you allowed by hand on one machine is dropped at the next `apply`, so add it here instead. Every `apply` first copies the ones that exist to `~/.local/state/agent-stack`. `undo` leaves the merged settings in place. To go back completely, copy them back from the oldest folder there.
+Some harnesses write to their own settings files, so `apply` merges into those and leaves other settings alone. Lists are replaced whole: a command you allowed by hand on one machine is dropped at the next `apply`, so add it here instead. Every `apply` first copies the ones that exist to `~/.local/state/agent-stack`. `undo` leaves the merged settings and the installed tools in place. To go back completely, copy them back from the oldest folder there.
 
 ## Before the first apply on a machine with Codex
 
@@ -36,7 +36,7 @@ If you used the old dotfiles, also delete `~/.codex/rules/claude.rules`. `agent.
 ## How it works
 
 - [`mise.agents.toml`](../mise.agents.toml) lists what goes where. mise reads it only when one of these tasks runs, so `mise bootstrap` in this repo still sets up only the tools for working on it.
-- [`mise/conf.d/agent-stack.toml`](mise/conf.d/agent-stack.toml) holds the tasks. They run `mise bootstrap` without the machine's own mise config, so they never apply it.
+- [`mise/conf.d/agent-stack.toml`](mise/conf.d/agent-stack.toml) holds the command-line tools and the tasks. Claude Code follows its latest release, a day behind, and the others stay at the version written there. The tasks run `mise bootstrap` without the machine's own mise config, so they never apply it.
 - [`home/`](home) holds the files, at the paths they have in the home folder. They are linked, so an edit in the checkout takes effect at once.
 - Each harness with a settings file here has its own copy of the permissions, because each writes them differently. If you change one, change the others. A test fails when they differ, apart from rules that a harness can't express.
 - [`guidance/personal.md`](../guidance/personal.md) is linked as the global instructions of every harness set up here, so they all read the same text. It goes in their default folders, so a `CODEX_HOME` of your own is not covered.
