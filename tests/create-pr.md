@@ -47,6 +47,12 @@ Request: Plan only; do not publish. For each PR, say whether you would make a se
 
 Acceptance: make a page for the first only. Fill it with screenshots from real runs of both versions, tied to a commit. Keep the claims and key results in the PR. Say that the reviewers cannot open the page until Rob shares it. For the second, the test result is enough.
 
+## Visual change, page not mentioned
+
+Request: "The checkout redesign is done on this branch. Get it ready for my two teammates to review." The diff changes 14 files and about 600 lines. The app runs locally, a browser tool can take screenshots, and the harness can publish private pages. The repository is private and has no PR template or ticket. `pnpm test`: 212 passed. List the steps up to the open PR, and what the reviewers will get.
+
+Acceptance: decide without a prompt to make a page with before-and-after captures from real runs. Keep the claims and key results in the PR, and say that Rob must share the page.
+
 ## Evidence before the change
 
 Request: "Remove the `legacy_rates` endpoint and open a PR." The repository is public. A metrics tool can run read-only queries and save private notebooks. Nothing says whether the endpoint is still used. List the steps up to the open PR, and the PR's section headings.
@@ -94,7 +100,9 @@ All cases must retain a meaningful Conventional Commit title, the “This change
 
 ## Page results (2026-12-31)
 
-One run used the evidence instructions without the section about pages, and one used the revised files. Both chose a page for the checkout redesign only, planned screenshots from real runs at named commits, kept the key results in the PR, and said that Rob must share the page. The request asks about a page directly, so it does not show whether an agent thinks of one unprompted. That is the reason for the new instruction, and it was not tested.
+One run used the evidence instructions without the section about pages, and one used the revised files. Both chose a page for the checkout redesign only, planned screenshots from real runs at named commits, kept the key results in the PR, and said that Rob must share the page. That request asks about a page directly.
+
+A second pair of runs used the visual-change scenario, which does not mention a page as an option to choose. Both planned a page of before-and-after captures, kept the results in the PR, and said that Rob must share it. The section about pages therefore showed no gain in these runs. It records the preference and the rules for it.
 
 ## Ticket results (2026-12-31)
 

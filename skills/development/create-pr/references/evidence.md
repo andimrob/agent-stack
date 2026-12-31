@@ -31,11 +31,11 @@ If the evidence contradicts the claim, stop and report it. Do not narrow the cla
 
 ## Show it in the PR
 
-For each claim, give the result in the text, the query or command that produced it, the period or scope, and what it does not cover. The reviewer should understand the result without opening the link, and be able to repeat it from the link.
+For each claim, give the result in the text, the query or command that produced it, the period or scope, and what it does not cover. Link the source when it has a stable address. For a local command or test, give the command and the relevant output instead. The reviewer should understand the result without opening anything, and be able to repeat it.
 
 When the data lives in a monitoring or analytics tool, save the queries in a notebook or dashboard that the reviewer can open, and link it. Fix the time range, because a link to "the last 7 days" shows different data later. Save one only where you already have permission to; otherwise put the query in the PR.
 
-Use the template's Evidence section. In a repository template, put the same entries in its description or testing field. Put long output in collapsed details, and keep the claim and key result visible.
+Use the template's Evidence section. In a repository template, put the same entries in the existing field that fits best, such as validation, testing, or description, and add no heading that it does not allow. Put long output in collapsed details, and keep the claim and key result visible.
 
 Before publishing to a public repository, leave out private data, internal links, customer names, and secrets. Summarize the result and say that the source is private.
 
