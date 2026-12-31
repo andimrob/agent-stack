@@ -66,7 +66,7 @@ pass "every agent has the shared guidance"
 
 jq -e --arg home "$HOME" '
   .apiKeyHelper == "mine" and .theme == "mine"
-  and .permissions.defaultMode == "acceptEdits"
+  and .permissions.defaultMode == "auto"
   and (.permissions.allow | index("Bash(git status)") != null and index("Bash(mine)") == null)
   and .sandbox.network.allowUnixSockets == [$home + "/.gnupg/S.gpg-agent"]
 ' "$HOME/.claude/settings.json" >/dev/null || fail "Claude's settings are merged"
