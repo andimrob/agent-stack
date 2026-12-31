@@ -8,8 +8,8 @@ trap 'rm -rf "$test_root"' EXIT
 node_executable=$(node -p 'process.execPath')
 export DISABLE_TELEMETRY=1
 
-npm install --prefix "$test_root/tooling" --ignore-scripts --no-package-lock \
-  --no-audit --no-fund skills@1.7.6
+mkdir "$test_root/tooling"
+corepack pnpm@11.29.1 --dir "$test_root/tooling" add --ignore-scripts skills@1.7.6
 mkdir -p "$test_root/source" "$test_root/project"
 cp -R "$repo_root/skills" "$test_root/source/skills"
 

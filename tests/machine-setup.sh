@@ -73,11 +73,11 @@ pass "every agent has the shared guidance"
 
 jq -e --arg home "$HOME" '
   .apiKeyHelper == "mine" and .theme == "mine"
-  and .permissions.defaultMode == "acceptEdits"
+  and .model == "opus" and .permissions.defaultMode == "auto"
   and (.permissions.allow | index("Bash(git status)") != null and index("Bash(mine)") == null)
   and .sandbox.network.allowUnixSockets == [$home + "/.gnupg/S.gpg-agent"]
 ' "$HOME/.claude/settings.json" >/dev/null || fail "Claude's settings are merged"
-grep -rqF 'Bash(mine)' "$HOME/.local/state/agent-stack" || fail "the old Claude settings are saved"
+grep -qF 'Bash(mine)' "$HOME"/.local/state/agent-stack/*/.claude/settings.json || fail "the old Claude settings are saved"
 pass "Claude's settings are merged with what was there"
 
 python3 - "$HOME" <<'PY' || fail "Codex's settings are merged"
@@ -86,11 +86,11 @@ home = pathlib.Path(sys.argv[1])
 config = tomllib.loads((home / ".codex/config.toml").read_text())
 assert config["model"] == "mine"
 assert config["features"] == {"multi_agent": True, "network_proxy": True}
-assert config["default_permissions"] == "claude"
-assert f"{home}/.gnupg/S.gpg-agent" in config["permissions"]["claude"]["network"]["unix_sockets"]
+assert config["default_permissions"] == "agent"
+assert f"{home}/.gnupg/S.gpg-agent" in config["permissions"]["agent"]["network"]["unix_sockets"]
 PY
 grep -qx "# mine" "$HOME/.codex/config.toml" || fail "comments in Codex's settings are kept"
-[ -e "$HOME/.codex/rules/claude.rules" ] || fail "Codex's command rules are in place"
+[ -e "$HOME/.codex/rules/agent.rules" ] || fail "Codex's command rules are in place"
 pass "Codex's settings are merged with what was there"
 
 snapshot >"$test_root/applied"
@@ -109,7 +109,8 @@ fi
 [ ! -e "$HOME/machine-hook-ran" ] && [ ! -e "$HOME/machine-file" ] || fail "the machine's own setup is left alone"
 pass "the machine's own mise setup is left alone"
 
+cp "$HOME/.claude/settings.json" "$test_root/merged.json"
 task undo || fail "undo works"
 [ ! -e "$HOME/.config/worktrunk/config.toml" ] && [ ! -e "$HOME/.config/mise/conf.d/agent-stack.toml" ] || fail "undo removes what apply added"
-jq -e '.apiKeyHelper == "mine"' "$HOME/.claude/settings.json" >/dev/null || fail "undo keeps the machine's own Claude settings"
+cmp -s "$test_root/merged.json" "$HOME/.claude/settings.json" || fail "undo leaves Claude's settings as they are"
 pass "undo removes what apply added"

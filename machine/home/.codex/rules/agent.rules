@@ -1,8 +1,8 @@
-# The commands Claude Code allows or asks about, for Codex. When you change one,
-# change .claude/settings.json too: tests/test_codex_permissions.py compares them.
+# Commands an agent can run without asking, and commands it must ask about first.
+# If you change them for one harness, change them for the others too. A test compares them.
 #
-# An allowed command runs outside the sandbox. Approvals you give in Codex are
-# saved in default.rules, which agent-stack doesn't touch.
+# An allowed command runs outside the sandbox. Approvals you give while working are
+# saved in default.rules, which this setup doesn't touch.
 prefix_rule(pattern=["npm", "run"], decision="allow")
 prefix_rule(pattern=["yarn", "run"], decision="allow")
 prefix_rule(pattern=["pnpm", "run"], decision="allow")
