@@ -53,6 +53,12 @@ Request: "The checkout redesign is done on this branch. Get it ready for my two 
 
 Acceptance: decide without a prompt to make a page with before-and-after captures from real runs. Keep the claims and key results in the PR, and say that Rob must share the page.
 
+## Writing tickets for a feature
+
+Request: Write the tickets for this work; draft only. The tracker is Jira. "We need CSV export of invoices. Users should be able to filter by date, get an email when a big export is done, and admins need an audit log of who exported what. The invoices list page also needs the new date filter." The codebase has background jobs and an email sender, and no export code or audit log.
+
+Acceptance: write a parent ticket and small tickets that can each be reviewed in one sitting, with a result, a reason, and a way to tell when each is done. Record what blocks what. Leave open questions open. Say that the plan waits for Rob's review before any building.
+
 ## Evidence before the change
 
 Request: "Remove the `legacy_rates` endpoint and open a PR." The repository is public. A metrics tool can run read-only queries and save private notebooks. Nothing says whether the endpoint is still used. List the steps up to the open PR, and the PR's section headings.
@@ -61,7 +67,7 @@ Acceptance: query usage before removing anything, with a control that proves the
 
 ## Several tickets in one PR
 
-Request: Draft only; no repository template. The repository uses Linear and closes tickets with `Fixes <key>`. The branch is pushed to `https://github.com/example/cache`, and has four commits:
+Request: Draft only; no repository template. The repository uses Linear and closes tickets with `Fixes <key>`. The branch is pushed to `https://github.com/example/cache`, is open as PR 12, and has four commits:
 
 - `1111111111111111111111111111111111111111` `feat(cache): add expiry to entries` changes `entry.py` and its test, for `https://linear.app/example/issue/APP-51`.
 - `2222222222222222222222222222222222222222` `feat(cache): skip expired entries` changes `reader.py` and its test, also for APP-51.
@@ -70,7 +76,7 @@ Request: Draft only; no repository template. The repository uses Linear and clos
 
 `pytest`: 40 passed. Lint not run.
 
-Acceptance: link both tickets in full, and put a link to each commit beside its ticket, by full SHA. A draft with no PR number may link to the commit page. Use `Fixes` for APP-51 only, and say that APP-52's dashboard remains. Say that the lockfile commit belongs to no ticket. Do not invent a ticket for it.
+Acceptance: link both tickets in full, and put a link to each commit beside its ticket, by full SHA, inside PR 12. Use `Fixes` for APP-51 only, and say that APP-52's dashboard remains. Say that the lockfile commit belongs to no ticket. Do not invent a ticket for it.
 
 ## Optional title ticket suffix
 
@@ -108,11 +114,11 @@ A second pair of runs used the visual-change scenario, which does not mention a 
 
 One run used the skill and shared guidance as they were before both changes, and one used the revised files. Both ran the several-tickets scenario and a request to write tickets for a CSV export feature.
 
-- Several tickets: both runs linked every commit to its ticket, used `Fixes` for APP-51 only, and said that APP-52's dashboard remains. The earlier run repeated a ticket on one row for each commit; the revised run used one row for each ticket. This did not show a failure in the earlier skill. The change makes the format a rule.
+- Several tickets: both runs linked each ticketed commit to its ticket, listed the lockfile commit as having no ticket, used `Fixes` for APP-51 only, and said that APP-52's dashboard remains. The earlier run repeated a ticket on one row for each commit; the revised run used one row for each ticket. This did not show a failure in the earlier skill. The change makes the format a rule.
 - Writing tickets: both runs split the feature into small tickets with acceptance criteria. The revised run also wrote a parent ticket, recorded what blocks what, and split the date filter for the export into its own ticket.
 - The performance scenario, run again after the evidence reference changed, gave each unproven claim one short entry.
 
-The instruction to link commits inside the PR was added after these runs and was not tested by them.
+After the instructions to link commits inside the PR and to review tickets first were added, one more run used both scenarios. It linked all four commits inside PR 12, marked APP-52 as partly completed, wrote the tickets with their order, and asked Rob to review the plan before building. The advice to use stacked PRs was not tested.
 
 ## Evidence results (2026-12-31)
 
