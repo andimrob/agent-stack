@@ -46,7 +46,7 @@ jobs:
           chmod +x ~/bin/mise
           echo "$HOME/bin" >>"$GITHUB_PATH"
       - name: Lint the scripts
-        if: runner.os == 'Linux'
+        if: matrix.mise == 'linux-x64'
         run: shellcheck tests/machine-setup.sh
       - name: Apply to a disposable home folder
         run: bash tests/machine-setup.sh

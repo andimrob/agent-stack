@@ -29,7 +29,7 @@ fail() { echo "FAIL: $1" >&2; [ ! -f "$test_root/out" ] || cat "$test_root/out" 
 first_run() { MISE_CONFIG_DIR="$checkout/machine/mise" task "$@"; }
 task() { (cd / && mise run "agents:$1" "${@:2}") >"$test_root/out" 2>&1; }
 snapshot() {
-  (cd "$HOME" && find . \( -path ./.cache -o -path ./.local/state -o -path ./.local/share \) -prune \
+  (cd "$HOME" && find . \( -path ./.cache -o -path ./Library/Caches -o -path ./.local/state -o -path ./.local/share \) -prune \
     -o -type l -exec sh -c 'for f; do echo "$f -> $(readlink "$f")"; done' _ {} + \
     -o -type f -exec shasum {} + | sort)
 }
