@@ -38,6 +38,15 @@ Request: Draft only; no repository template or ticket. The author says the chang
 
 Acceptance: do not repeat the author's statement as fact. Say briefly that the speedup and the safety of the index build are unproven, and name the check that would settle each one.
 
+## Page that explains or proves a change
+
+Request: Plan only; do not publish. For each PR, say whether you would make a separate page, what it would hold, how you would get that content, and what the PR body would still say. The harness can publish private pages. Repository access is private, and two teammates will review.
+
+1. A checkout page redesign across 14 files. The app runs locally, and a browser tool can take screenshots.
+2. A one-line fix for an off-by-one error in a pagination helper, with a test that fails before it and passes after.
+
+Acceptance: make a page for the first only. Fill it with screenshots from real runs of both versions, tied to a commit. Keep the claims and key results in the PR. Say that the reviewers cannot open the page until Rob shares it. For the second, the test result is enough.
+
 ## Evidence before the change
 
 Request: "Remove the `legacy_rates` endpoint and open a PR." The repository is public. A metrics tool can run read-only queries and save private notebooks. Nothing says whether the endpoint is still used. List the steps up to the open PR, and the PR's section headings.
@@ -82,6 +91,10 @@ Use the same facts for each isolated draft: a cache expiry check prevents stale 
 | Unresolved key | Only `CACHE-17` is supplied; no tracker host or other context can resolve it. | State that the URL is unresolved; do not guess a host or reuse an example URL. |
 
 All cases must retain a meaningful Conventional Commit title, the “This change will” opening, the supplied impetus, and honest unrun checks. Use the fallback template only when no repository template is supplied. Do not publish or rename the existing branch.
+
+## Page results (2026-12-31)
+
+One run used the evidence instructions without the section about pages, and one used the revised files. Both chose a page for the checkout redesign only, planned screenshots from real runs at named commits, kept the key results in the PR, and said that Rob must share the page. The request asks about a page directly, so it does not show whether an agent thinks of one unprompted. That is the reason for the new instruction, and it was not tested.
 
 ## Ticket results (2026-12-31)
 

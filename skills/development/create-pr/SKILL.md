@@ -15,7 +15,7 @@ Describe the final change: the concrete problem, resulting behavior, and any tra
 
 ## Prove the claims
 
-A reviewer should be able to check that the change is correct and safe without trusting the author. Before drafting, list the claims the change depends on: what it does, and why it is safe to merge. Then gather evidence for each one, following [evidence.md](references/evidence.md). Put each claim beside its evidence in the body, and say what remains unproven.
+A reviewer should be able to check that the change is correct and safe without trusting the author. Before drafting, list the claims the change depends on: what it does, and why it is safe to merge. Then gather evidence for each one, following [evidence.md](references/evidence.md). Put each claim beside its evidence in the body, and say what remains unproven. When a walkthrough, demo, or visual comparison would help more than text, make a page such as a Claude artifact and link it.
 
 Scale this to the risk. For a small change, the test results can be the whole proof, with no separate section. Removals, migrations, performance work, and changes to production behavior need evidence beyond the test suite. If the evidence contradicts a claim, stop and tell Rob before publishing.
 

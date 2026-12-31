@@ -39,6 +39,27 @@ Use the template's Evidence section. In a repository template, put the same entr
 
 Before publishing to a public repository, leave out private data, internal links, customer names, and secrets. Summarize the result and say that the source is private.
 
+## Make a page when the PR is not enough
+
+A page, such as a Claude artifact, can explain or prove a change better than PR text. Use one when it saves the reviewer real effort:
+
+- a walkthrough of a change that spans many files, in the order that makes sense to read
+- before-and-after screenshots or recordings of a visible change
+- charts or tables of measurements, or a comparison of old and new output
+- a small demo that lets the reviewer try the behavior
+
+Skip it for a change that the diff and a few sentences explain. If the harness cannot publish pages, use the PR's own tables, diagrams, and images.
+
+Making the page is also a check on the work. Run the change and capture what it really does. Do not mock up a result or draw what you expect to see. If the page shows something that the PR does not claim, or the reverse, find out why before you publish either.
+
+- Put the claims and key results in the PR too. A reviewer must be able to decide without opening the page.
+- Name the commit that the page describes, and link its claims to code at that commit. Update the page when the change moves on.
+- Mark which parts are measured and which are explanation.
+- A new page is usually private to its author. Do not widen access yourself. Tell Rob that the reviewers need it, and say in the PR who can open it.
+- A page linked from a public PR follows the same privacy rules as the PR.
+
+Link it under the claim it supports, or in the summary when it explains the whole change.
+
 ## When there is no evidence
 
 In one or two lines, say that the claim is unproven, why, and which check would settle it. Do not fill out the full entry for a claim with no evidence. If that check should happen before merging, say so in a visible alert. An honest gap is useful to a reviewer; a confident guess is not.
