@@ -9,7 +9,7 @@ from pathlib import Path
 HOME = Path(__file__).resolve().parent.parent / "machine" / "home"
 RULES = HOME / ".codex" / "rules" / "agent.rules"
 CLAUDE = json.loads((HOME / ".claude" / "settings.json").read_text())
-CODEX = tomllib.loads(re.sub(r"{%.*?%}", "", (HOME / ".codex" / "config.toml").read_text()))
+CODEX = tomllib.loads((HOME / ".codex" / "config.toml").read_text())
 PROFILE = CODEX["permissions"][CODEX["default_permissions"]]
 
 # Codex rules match only the start of a command, so it can't express these.

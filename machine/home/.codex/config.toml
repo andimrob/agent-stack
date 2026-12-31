@@ -18,7 +18,7 @@ GIT_CONFIG_VALUE_0 = "false"
 extends = ":workspace"
 
 [permissions.agent.filesystem]
-{% if os() != "macos" %}glob_scan_max_depth = 16{% endif %}
+glob_scan_max_depth = 16
 
 [permissions.agent.filesystem.":workspace_roots"]
 "**/.env" = "deny"
