@@ -4,7 +4,7 @@ Everything a machine needs for my coding agents. It works beside any other setup
 
 ## Set it up
 
-It needs Git and [mise](https://mise.jdx.dev/installing-mise.html) 2026.12.22 or later. On Linux, also install the tools Claude Code's sandbox uses, because it refuses to start without them: `sudo apt-get install bubblewrap socat`.
+It needs Git and [mise](https://mise.jdx.dev/installing-mise.html) 2026.12.22 or later. On Linux, also install the tools Claude Code's sandbox uses, because it refuses to start without them: `sudo apt-get install bubblewrap socat`. Ubuntu's AppArmor also blocks the sandbox by default. My machines run Debian and macOS, so allowing it on Ubuntu isn't covered here.
 
 ```bash
 git clone https://github.com/andimrob/agent-stack ~/.local/share/agent-stack
@@ -21,7 +21,10 @@ After that, these work in every folder:
 | `mise run agents:preview` | Shows what `apply` would change |
 | `mise run agents:apply` | Puts everything in place |
 | `mise run agents:update` | Gets the latest version, then applies it |
+| `mise run agents:check` | Starts each agent and reports whether it sees the guidance, plugins, settings and permissions |
 | `mise run agents:undo` | Removes what `apply` put in place |
+
+Run `check` after every `apply`. It needs `python3` but no API key, and it doesn't change your settings. It starts the real programs. Claude and OpenCode talk to a stand-in for the model, and Codex reports what it would send without contacting one. So it shows what they load, not whether a model follows it.
 
 `apply` stops if a file already exists and isn't its own. Add `--force-dotfiles` to move the old file to `~/.local/state/mise/dotfiles-backups` and take its place. `undo` doesn't bring that file back, so copy it from there.
 
@@ -29,9 +32,7 @@ Some harnesses write to their own settings files, so `apply` merges into those a
 
 ## Before the first apply on a machine with Codex
 
-Delete `sandbox_mode` and `[sandbox_workspace_write]` from `~/.codex/config.toml` if they are there. They override the shared permissions, and mise can add settings but not take away ones it didn't write.
-
-If you used the old dotfiles, also delete `~/.codex/rules/claude.rules`. `agent.rules` replaces it, and Codex reads every rules file it finds.
+If you used the old dotfiles, delete `~/.codex/rules/claude.rules`. `agent.rules` replaces it, and Codex reads every rules file it finds.
 
 ## How it works
 

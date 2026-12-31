@@ -45,6 +45,13 @@ jobs:
           echo "$MISE_SHA256  $HOME/bin/mise" | shasum -a 256 --check
           chmod +x ~/bin/mise
           echo "$HOME/bin" >>"$GITHUB_PATH"
+      # Ubuntu stops programs without an AppArmor profile, such as this one, from making a sandbox.
+      - name: Install what Claude's sandbox needs
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq bubblewrap socat
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - name: Lint the scripts
         if: runner.os == 'Linux'
         run: shellcheck tests/machine-setup.sh

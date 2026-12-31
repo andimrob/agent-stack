@@ -36,14 +36,33 @@ done
 [tasks."agents:apply"]
 extends = "agents"
 depends = ["agents:save"]
+depends_post = ["agents:plugins"]
 description = "Put the coding agent setup in place"
 run = 'mise bootstrap --from https://github.com/andimrob/agent-stack.git --from-dir "$AGENT_STACK" --yes'
+
+# Without this, Claude downloads its plugins during its first session, which starts without them.
+[tasks."agents:plugins"]
+extends = "agents"
+description = "Install the plugins in Claude's shared settings"
+run = """
+command -v claude >/dev/null || { echo "Claude isn't installed, so its plugins aren't either"; exit 0; }
+CLAUDE_CODE_SYNC_PLUGIN_INSTALL=1 claude --setting-sources user -p /usage </dev/null >/dev/null || exit 1
+for plugin in $(sed -n 's/^ *"\\([^"]*@[^"]*\\)": true,*$/\\1/p' "$AGENT_STACK/machine/home/.claude/settings.json"); do
+  claude plugin install "$plugin" </dev/null || exit 1
+done
+"""
 
 [tasks."agents:update"]
 extends = "agents"
 depends = ["agents:save"]
+depends_post = ["agents:plugins"]
 description = "Get the latest coding agent setup and apply it"
 run = ['mise bootstrap --from https://github.com/andimrob/agent-stack.git --from-dir "$AGENT_STACK" --update --yes', "mise upgrade claude"]
+
+[tasks."agents:check"]
+extends = "agents"
+description = "Start each agent and report whether it sees this setup"
+run = 'python3 "$AGENT_STACK/machine/check.py"'
 
 [tasks."agents:undo"]
 extends = "agents"

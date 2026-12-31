@@ -29,7 +29,8 @@ fail() { echo "FAIL: $1" >&2; [ ! -f "$test_root/out" ] || cat "$test_root/out" 
 first_run() { MISE_CONFIG_DIR="$checkout/machine/mise" task "$@"; }
 task() { (cd / && mise run "agents:$1" "${@:2}") >"$test_root/out" 2>&1; }
 snapshot() {
-  (cd "$HOME" && find . \( -path ./.cache -o -path ./Library/Caches -o -path ./.local/state -o -path ./.local/share \) -prune \
+  (cd "$HOME" && find . \( -path ./.cache -o -path ./Library/Caches -o -path ./.local/state -o -path ./.local/share \
+    -o -path './.claude.json*' -o -path './.claude/*' ! -name settings.json ! -name CLAUDE.md \) -prune \
     -o -type l -exec sh -c 'for f; do echo "$f -> $(readlink "$f")"; done' _ {} + \
     -o -type f -exec shasum {} + | sort)
 }
@@ -44,7 +45,7 @@ TOML
 mkdir -p "$HOME/.config/worktrunk"
 echo "# mine" >"$HOME/.config/worktrunk/config.toml"
 mkdir -p "$HOME/.claude"
-echo '{"apiKeyHelper": "mine", "theme": "mine", "permissions": {"allow": ["Bash(mine)"]}, "sandbox": {"network": {"allowUnixSockets": ["/mine"]}}}' >"$HOME/.claude/settings.json"
+echo '{"apiKeyHelper": "echo mine", "theme": "dark", "permissions": {"allow": ["Bash(mine)"]}, "sandbox": {"network": {"allowUnixSockets": ["/mine"]}}}' >"$HOME/.claude/settings.json"
 mkdir -p "$HOME/.codex"
 printf '%s\n' '# mine' 'model = "mine"' '[features]' 'multi_agent = true' >"$HOME/.codex/config.toml"
 snapshot >"$test_root/original"
@@ -72,7 +73,7 @@ done
 pass "every agent has the shared guidance"
 
 jq -e '
-  .apiKeyHelper == "mine" and .theme == "mine"
+  .apiKeyHelper == "echo mine" and .theme == "dark"
   and .model == "opus" and .permissions.defaultMode == "auto"
   and (.permissions.allow | index("Bash(git status)") != null and index("Bash(mine)") == null)
   and .sandbox.failIfUnavailable and .sandbox.network.allowUnixSockets == []
@@ -104,6 +105,33 @@ if $with_tools; then
   done
   (cd / && mise upgrade claude) >"$test_root/out" 2>&1 || fail "Claude Code upgrades"
   pass "every agent runs from any folder"
+
+  # shellcheck disable=SC2016
+  echo 'eval "$(mise activate bash)"' >"$HOME/.bash_profile"
+  export SHELL=/bin/bash
+  task check || fail "every agent sees its setup"
+  cat "$test_root/out"
+  pass "every agent sees its setup"
+
+  mkdir "$HOME/old"
+  printf '#!/bin/sh\necho 0.1\n' >"$HOME/old/codex"
+  chmod +x "$HOME/old/codex"
+  # shellcheck disable=SC2016
+  echo 'PATH="$HOME/old:$PATH"' >>"$HOME/.bash_profile"
+  rm "$HOME/.claude/CLAUDE.md" "$HOME/.codex/AGENTS.md" "$HOME/.config/opencode/AGENTS.md"
+  cp "$HOME/.claude/settings.json" "$HOME/.codex/config.toml" "$HOME/old"
+  jq '.permissions.defaultMode = "acceptEdits" | .permissions.ask = [] | .enabledPlugins["ruby-lsp@claude-plugins-official"] = false' \
+    "$HOME/old/settings.json" >"$HOME/.claude/settings.json"
+  sed 's/^default_permissions = .*/default_permissions = ":workspace"/; s/^"\*\*.pypi.org" = .*//' "$HOME/old/config.toml" >"$HOME/.codex/config.toml"
+  echo 'prefix_rule(pattern=["eslint"], decision="prompt")' >"$HOME/.codex/rules/claude.rules"
+  ! task check || fail "the check fails when something is missing"
+  for problem in "Codex starts: a new terminal uses" "Claude sees" "Codex sees" "OpenCode sees" "Claude has its plugins .*: missing ruby-lsp" \
+    "Claude is in acceptEdits" "Claude .* must ask about: differs" "Codex uses the shared .*default_permissions, permissions.agent" "Codex can.t open .env" "Codex has the shared list .*: differs on eslint" "Codex has no old rules"; do
+    grep -q "^FAIL  $problem" "$test_root/out" || fail "the check notices: $problem"
+  done
+  pass "the check names what is missing"
+  rm "$HOME/.codex/rules/claude.rules"
+  task apply || fail "apply repairs the setup"
 fi
 
 for file in machine-hook-ran machine-file; do
