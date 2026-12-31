@@ -109,6 +109,7 @@
   "sandbox": {
     "autoAllowBashIfSandboxed": true,
     "enabled": true,
+    "failIfUnavailable": true,
     "network": {
       "allowLocalBinding": true,
       "allowUnixSockets": [],
