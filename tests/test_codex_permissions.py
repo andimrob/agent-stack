@@ -63,7 +63,11 @@ class CodexMatchesClaudeTest(unittest.TestCase):
     def test_reaches_the_same_network(self):
         network = CLAUDE["sandbox"]["network"]
         self.assertEqual(PROFILE["network"]["domains"], dict.fromkeys(network["allowedDomains"], "allow"))
-        self.assertEqual(PROFILE["network"]["unix_sockets"], dict.fromkeys(network["allowUnixSockets"], "allow"))
+        self.assertEqual(PROFILE["network"].get("unix_sockets", {}), dict.fromkeys(network["allowUnixSockets"], "allow"))
+
+    def test_signs_no_commits(self):
+        git = {name: value for name, value in CLAUDE["env"].items() if name.startswith("GIT_CONFIG_")}
+        self.assertEqual(CODEX["shell_environment_policy"]["set"], git)
 
 
 @unittest.skipUnless(shutil.which("codex"), "codex is not installed")

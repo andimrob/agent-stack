@@ -96,9 +96,7 @@
     "enabled": true,
     "network": {
       "allowLocalBinding": true,
-      "allowUnixSockets": [
-        "{{ env.HOME }}/.gnupg/S.gpg-agent"
-      ],
+      "allowUnixSockets": [],
       "allowedDomains": [
         "github.com",
         "*.github.com",
