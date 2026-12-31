@@ -4,9 +4,7 @@ The skills, settings and tools that every coding agent I use should have. Skills
 
 ## Personal guidance
 
-[`guidance/personal.md`](guidance/personal.md) is the portable source for my personal preferences. Keep harness-specific adapters separate from this baseline. Skills remain under `skills/`; future lifecycle hooks and supporting scripts belong in this same repository, with harness-specific behavior isolated.
-
-See [guidance delivery](docs/guidance-delivery.md) for the current manual native-file route, the approved reconciliation decisions, and the remaining one-day delivery and verification plan. The skills installer below distributes skills; it does not install personal guidance.
+[`guidance/personal.md`](guidance/personal.md) holds my preferences for every coding agent. The [machine setup](machine/README.md) links it into place for Claude Code, Codex and OpenCode. Project rules stay in each project's `AGENTS.md`.
 
 ## Skills
 
